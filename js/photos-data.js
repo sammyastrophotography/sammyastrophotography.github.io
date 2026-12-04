@@ -142,5 +142,145 @@ window.PHOTOS = [
     "The frame spans 3.08° × 3.08° of sky, about 400 light-years across at the distance of Heart Nebula. Also in the field: Sh2-190, NGC 896, IC 1795, NGC 1027, IC 1824."
    ]
   }
+ },
+ {
+  "id": "ngc1499",
+  "title": "California Nebula",
+  "catalog": "NGC 1499",
+  "type": "Emission nebula",
+  "constellation": "Perseus",
+  "distanceLy": 1000,
+  "fact": "Energised by one star, Xi Persei, a hot blue giant just below it.",
+  "ra": 60.64547777,
+  "dec": 36.0581824,
+  "date": "2026-11-20",
+  "nights": [
+   "2026-11-20"
+  ],
+  "image": {
+   "final": "photos/ngc1499.jpg",
+   "thumb": "photos/ngc1499-thumb.jpg",
+   "sub": "photos/ngc1499-sub.jpg",
+   "w": 2297,
+   "h": 2296
+  },
+  "wcs": {
+   "crval": [
+    60.64547777,
+    36.0581824
+   ],
+   "crpix": [
+    1148.5,
+    1148
+   ],
+   "cd": [
+    [
+     0.00011442,
+     0.00211056
+    ],
+    [
+     0.00211019,
+     -0.00011448
+    ]
+   ],
+   "w": 2297,
+   "h": 2296
+  },
+  "solve": {
+   "solved": true,
+   "matched": 74,
+   "catalog": "Tycho-2",
+   "rmsArcsec": 4.36,
+   "rotation": 273.1,
+   "flipped": true
+  },
+  "sub": {
+   "simulated": true
+  },
+  "objects": [
+   {
+    "id": "California Nebula",
+    "ra": 60.2,
+    "dec": 36.42,
+    "sizeArcmin": 0,
+    "type": "Emission nebula",
+    "named": true
+   },
+   {
+    "id": "Sh2-220",
+    "ra": 60.159868,
+    "dec": 36.617192,
+    "sizeArcmin": 320,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "IC 2027",
+    "ra": 61.6752,
+    "dec": 37.1166,
+    "sizeArcmin": 1.2,
+    "type": "Galaxy"
+   },
+   {
+    "id": "IC 2003",
+    "ra": 59.1002,
+    "dec": 33.8666,
+    "sizeArcmin": 0.1,
+    "type": "Planetary nebula"
+   },
+   {
+    "id": "IC 2005",
+    "ra": 59.4002,
+    "dec": 36.8,
+    "sizeArcmin": 0,
+    "type": "Galaxy"
+   }
+  ],
+  "palette": {
+   "colors": [
+    "#39191c",
+    "#c70c25",
+    "#5f151d",
+    "#8c0e20",
+    "#776a6b"
+   ],
+   "accent": "#eb0e2b"
+  },
+  "rig": {
+   "name": "071MC Pro",
+   "scope": "Samyang / Rokinon 135mm f/2",
+   "aperture": 67.5,
+   "focal": 135,
+   "camera": "ZWO ASI071MC Pro",
+   "pixel": 4.78,
+   "sensor": "color",
+   "sensorW": 4944,
+   "filters": "SV220 7nm",
+   "capture": "ASIAIR"
+  },
+  "exposures": [
+   {
+    "filter": "OSC",
+    "sub": 60,
+    "count": 100
+   }
+  ],
+  "bortle": 7,
+  "location": "Backyard",
+  "moon": 0.88,
+  "story": "",
+  "derived": {
+   "scaleArcsec": 7.60852791,
+   "fovW": 4.8546635,
+   "fovH": 4.85255002,
+   "sizeLy": 84.78058932
+  },
+  "added": "2026-12-04",
+  "auto": {
+   "paragraphs": [
+    "California Nebula is an emission nebula in Perseus, about 1,000 light-years away. Energised by one star, Xi Persei, a hot blue giant just below it.",
+    "This photograph stacks 100 exposures, 1 hours 40 minutes of light under Bortle 7 skies, through Samyang / Rokinon 135mm f/2 and ZWO ASI071MC Pro. Much of it was shot under a 88% Moon.",
+    "The frame spans 4.85° × 4.85° of sky, about 85 light-years across at the distance of California Nebula. Also in the field: Sh2-220, IC 2027, IC 2003, IC 2005."
+   ]
+  }
  }
 ];
