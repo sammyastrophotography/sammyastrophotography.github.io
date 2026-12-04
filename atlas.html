@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas · Sammy Astrophotography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { overflow: hidden; height: 100vh; }
+  #sky { position: fixed; inset: 0; background: #000; }
+  #sky .aladin-logo-container, #sky .aladin-location, #sky .aladin-fov, #sky .aladin-stack-control, #sky .aladin-zoom-control,
+  #sky .aladin-fullScreen-control, #sky .aladin-status-bar, #sky .aladin-cooFrame, #sky .aladin-projection-control,
+  #sky .aladin-settings-control, #sky .aladin-simbadPointer-control, #sky .aladin-cooGrid-control, #sky .aladin-share-control,
+  #sky .aladin-layersControl-container, #sky .aladin-gotoControl-container, #sky .aladin-measurement-div { display: none !important; }
+  #pins { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+  .apin { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; padding: 6px; transition: opacity .35s; }
+  .apin .lbl { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+    padding: 4px 11px; border-radius: 999px; background: rgba(242,240,235,.92); color: #08090b; font-family: var(--display); font-weight: 600; letter-spacing: 0; opacity: 0; transition: opacity .4s; }
+  .apin:hover .lbl, .apin.lbl-on .lbl { opacity: 1; }
+  .a-head { position: fixed; top: 92px; left: 28px; z-index: 10; pointer-events: none; }
+  .a-head h1 { font-size: 64px; letter-spacing: -0.05em; }
+  .a-head .label { margin-top: 10px; }
+  .side { position: fixed; top: 92px; right: 20px; bottom: 96px; width: 300px; z-index: 10; display: flex; flex-direction: column; gap: 8px; }
+  .side .search { width: 100%; padding: 10px 12px; background: rgba(12,14,19,.85); border: 1px solid var(--rule); border-radius: 999px; backdrop-filter: blur(20px); padding: 11px 18px; }
+  .side .list { overflow-y: auto; background: rgba(12,14,19,.78); backdrop-filter: blur(14px); border: 1px solid var(--rule); border-radius: 24px; scrollbar-width: none; padding: 6px; }
+  .side .it { display: grid; grid-template-columns: 46px 1fr auto; gap: 12px; align-items: center; padding: 8px 10px; cursor: pointer; border-radius: 18px; transition: background .35s; }
+  .side .it:hover, .side .it.on { background: rgba(255,255,255,.06); }
+  .side .it.on { background: rgba(255,255,255,.1); }
+  .side .it img { width: 46px; height: 46px; object-fit: cover; border-radius: 50%; }
+  .side .it b { font-weight: 500; font-size: 14px; display: block; }
+  .side .it span { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .06em; }
+  @media (max-width: 860px) { .side { display: none; } .a-head h1 { font-size: 40px; } }
+  .info { position: fixed; left: 24px; bottom: 96px; z-index: 10; width: 360px; padding: 20px; background: rgba(12,14,19,.88); backdrop-filter: blur(16px);
+    border: 1px solid var(--rule); border-radius: 26px; transform: translateY(16px); opacity: 0; pointer-events: none; transition: .6s cubic-bezier(.22,.8,.24,1); }
+  .info.on { transform: none; opacity: 1; pointer-events: auto; }
+  .info h3 { font-size: 28px; margin: 8px 0 6px; }
+  .info .op { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin: 16px 0; }
+  .atl-dock { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 10; }
+  .atl-dock .dock { position: static; transform: none; }
+  .dock .sep { width: 1px; background: var(--rule-2); margin: 4px 3px; }
+  .ahud { position: fixed; bottom: 30px; right: 24px; z-index: 10; text-align: right; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; line-height: 1.7; }
+  .ahud b { color: var(--paper); font-weight: 500; }
+  .verify-note { position: fixed; top: 82px; left: 50%; transform: translateX(-50%); z-index: 11; font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+    background: rgba(12,14,19,.9); border: 1px solid var(--rule-2); color: var(--paper); padding: 9px 18px; border-radius: 999px; display: none; text-align: center; }
+  .loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 1; }
+  @media (max-width: 860px) { .atl-dock { left: 8px; right: 8px; transform: none; } .atl-dock .dock { overflow-x: auto; } .ahud { bottom: auto; top: 82px; } .a-head .label { display: none; } }
+</style>
+</head>
+<body data-page="atlas" data-nofooter="1">
+<div class="loading label">Loading the sky…</div>
+<div id="sky"></div>
+<div id="pins"></div>
+
+<div class="a-head"><h1>Atlas</h1><div class="label">Scroll to zoom · drag to pan · click a dot to fly in</div></div>
+<div class="verify-note" id="vnote">VERIFY: GAIA DR3 STARS DRAWN AS CIRCLES. IF THE PHOTO IS ALIGNED, EVERY STAR SITS IN A CIRCLE.</div>
+
+<div class="side">
+  <input class="search" id="q" placeholder="Search captures…">
+  <div class="list" id="list"></div>
+</div>
+<div class="info" id="info"></div>
+
+<div class="atl-dock"><div class="dock">
+  <button data-s="auto" class="on" title="Natural colour: Mellinger panorama wide, DSS2 close up">Natural</button>
+  <button data-s="gaia" title="Gaia DR3: 1.8 billion stars">Gaia</button>
+  <button data-s="halpha" title="Hydrogen-alpha emission">Hα</button>
+  <button data-s="ir" title="2MASS near-infrared: sees through dust">Infrared</button>
+  <span class="sep"></span>
+  <button id="t-photos" class="on">Photos</button>
+  <button id="t-fp" class="on" title="Outline of each photo's field">Frames</button>
+  <button id="t-con" title="Constellation lines">Constellations</button>
+  <button id="t-grid">Grid</button>
+  <button id="t-verify" title="Overlay Gaia stars to check alignment">Verify</button>
+  <span class="sep"></span>
+  <button id="t-tour">▶ Tour</button>
+  <button id="t-reset">Reset</button>
+</div></div>
+<div class="ahud" id="hud"></div>
+
+<script src="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js" charset="utf-8"></script>
+<script src="js/config.js"></script>
+<script src="js/targets.js"></script>
+<script src="js/photos-data.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/common.js"></script>
+<script src="js/atlas.js"></script>
+</body>
+</html>

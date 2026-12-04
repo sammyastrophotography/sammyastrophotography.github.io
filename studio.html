@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio · Sammy Astrophotography</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 28px; padding-bottom: 100px; align-items: start; }
+  @media (max-width: 1100px) { .studio { grid-template-columns: 1fr; } }
+  .step { background: var(--ink-2); border-radius: 28px; padding: 26px; margin-bottom: 14px; }
+  .step h3 { font-size: 22px; display: flex; gap: 14px; align-items: baseline; margin-bottom: 18px; }
+  .step h3 .idx { font-size: 12px; }
+  .drops { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .drop { position: relative; display: grid; place-items: center; text-align: center; aspect-ratio: 3/2; border: 1px dashed var(--rule-2); border-radius: 24px; cursor: pointer; overflow: hidden; background: var(--ink-2); transition: .2s; }
+  .drop:hover, .drop.over { border-color: var(--paper); background: var(--ink-3); }
+  .drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .drop .t { position: relative; z-index: 2; padding: 14px; }
+  .drop.has .t { background: rgba(8,9,11,.7); backdrop-filter: blur(10px); border-radius: 999px; padding: 7px 14px; align-self: end; margin-bottom: 10px; }
+  .drop input { display: none; }
+  .resolved { margin-top: 12px; font-size: 14px; color: var(--muted); min-height: 22px; }
+  .resolved b { color: var(--paper); font-weight: 500; }
+  .exp { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 32px; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .exp .x { height: 40px; color: var(--muted); }
+  .exp .x:hover { color: var(--paper); }
+  .tot { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .tot b { color: var(--paper); }
+  .rigbar { display: flex; gap: 8px; align-items: end; margin-bottom: 16px; flex-wrap: wrap; }
+  details.more { margin-top: 14px; }
+  details.more summary { cursor: pointer; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 8px 0; }
+  .derived { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.8; }
+  .derived b { color: var(--paper); font-weight: 500; }
+  .out { position: sticky; top: 86px; }
+  .pipe { list-style: none; display: grid; gap: 2px; margin-bottom: 18px; }
+  .pipe li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--dim); padding: 6px 0; }
+  .pipe li i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rule-2); }
+  .pipe li.run { color: var(--paper); } .pipe li.run i { box-shadow: inset 0 0 0 2px var(--paper); animation: pulse 1s ease-in-out infinite; }
+  .pipe li.ok { color: var(--paper); } .pipe li.ok i { background: var(--paper); box-shadow: 0 0 10px var(--glow); }
+  .pipe li.warn i { background: var(--sii); box-shadow: none; } .pipe li.err i { background: #6b6e76; box-shadow: none; }
+  .console { font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--ink); border: 0; border-radius: 18px; padding: 14px 16px; height: 150px; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; }
+  .preview { position: relative; margin-top: 18px; background: #000; border-radius: 20px; overflow: hidden; }
+  .preview canvas { width: 100%; display: block; }
+  .result { margin-top: 18px; display: none; }
+  .result.on { display: block; }
+  .result .story p { font-size: 15px; line-height: 1.6; color: #cfccc5; margin-top: 10px; }
+  .badge { display: inline-flex; gap: 6px; align-items: center; font-family: var(--mono); font-size: 11px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.06); margin: 0 6px 6px 0; }
+  .badge.good { background: rgba(255,255,255,.12); color: var(--paper); }
+  .badge.warn { background: rgba(255,255,255,.04); color: var(--muted); }
+  .savebar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
+  .where { font-size: 13px; color: var(--muted); }
+  .existing { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .existing button { font-family: var(--mono); font-size: 11px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.05); color: var(--muted); }
+  .existing button:hover { color: var(--paper); background: rgba(255,255,255,.1); }
+</style>
+</head>
+<body data-page="studio" data-nofooter="1">
+<div class="wrap">
+  <div class="page-head" style="padding-bottom:30px">
+    <div class="idx">// STUDIO</div>
+    <div>
+      <h1 class="mega" style="font-size:clamp(48px,6vw,88px)">Add a capture.</h1>
+      <p class="lede" style="margin-top:20px">Drop in the final image and one raw sub. Tell it the target, your rig and the exposures. Everything else is worked out for you: plate solving, sub alignment, atlas placement, objects in the frame, colours and the write-up.</p>
+    </div>
+  </div>
+
+  <div class="studio">
+    <!-- ============ INPUT ============ -->
+    <div>
+      <div class="step">
+        <h3><span class="idx">01</span>Images</h3>
+        <div class="drops">
+          <label class="drop" id="d-final"><input type="file" accept="image/*"><div class="t"><div class="label">Final image</div><div style="font-size:13px;color:var(--muted);margin-top:6px">JPG / PNG / WebP, full resolution</div></div></label>
+          <label class="drop" id="d-sub"><input type="file" accept="image/*"><div class="t"><div class="label">One sub-exposure <span style="color:var(--dim)">(optional)</span></div><div style="font-size:13px;color:var(--muted);margin-top:6px">A single debayered frame, saved as JPG/PNG. Linear is fine</div></div></label>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3><span class="idx">02</span>Target</h3>
+        <div class="fgrid">
+          <label class="field" style="grid-column: span 2"><span>Name or catalog number</span><input id="target" list="tlist" placeholder="e.g. M42, Heart Nebula, NGC 7000, Sh2-129" autocomplete="off"></label>
+          <label class="field"><span>Distance, ly (optional)</span><input id="dist" type="number" placeholder="auto"></label>
+        </div>
+        <datalist id="tlist"></datalist>
+        <div class="resolved" id="resolved"></div>
+      </div>
+
+      <div class="step">
+        <h3><span class="idx">03</span>Rig</h3>
+        <div class="rigbar">
+          <label class="field" style="flex:1;min-width:200px"><span>Saved rigs</span><select id="rigsel"></select></label>
+          <button class="btn line sm" id="rig-save">Save rig</button>
+          <button class="btn line sm" id="rig-del">Delete</button>
+        </div>
+        <div class="fgrid">
+          <label class="field"><span>Rig name</span><input data-r="name" placeholder="Backyard narrowband"></label>
+          <label class="field"><span>Telescope / lens</span><input data-r="scope" list="scopes" placeholder="Askar FRA400"></label>
+          <label class="field"><span>Aperture mm</span><input data-r="aperture" type="number"></label>
+          <label class="field"><span>Focal length mm</span><input data-r="focal" type="number"></label>
+          <label class="field"><span>Reducer / flattener ×</span><input data-r="reducer" type="number" step="0.01" placeholder="1.0"></label>
+          <label class="field"><span>Camera</span><input data-r="camera" list="cams" placeholder="ZWO ASI2600MM Pro"></label>
+          <label class="field"><span>Pixel size µm</span><input data-r="pixel" type="number" step="0.01"></label>
+          <label class="field"><span>Sensor</span><select data-r="sensor"><option value="mono">Mono</option><option value="color">One-shot colour</option></select></label>
+          <label class="field"><span>Mount</span><input data-r="mount" list="mounts" placeholder="ZWO AM5"></label>
+        </div>
+        <details class="more"><summary>+ More gear (optional)</summary>
+          <div class="fgrid" style="margin-top:10px">
+            <label class="field"><span>Sensor width px</span><input data-r="sensorW" type="number"></label>
+            <label class="field"><span>Binning</span><input data-r="binning" type="number" placeholder="1"></label>
+            <label class="field"><span>Cooling °C</span><input data-r="cooling" type="number" placeholder="-10"></label>
+            <label class="field"><span>Guide scope</span><input data-r="guideScope" placeholder="30 mm f/4"></label>
+            <label class="field"><span>Guide camera</span><input data-r="guideCam" placeholder="ASI120MM Mini"></label>
+            <label class="field"><span>Filters (brand)</span><input data-r="filters" placeholder="Antlia 3nm"></label>
+            <label class="field"><span>Focuser</span><input data-r="focuser" placeholder="ZWO EAF"></label>
+            <label class="field"><span>Capture software</span><input data-r="capture" list="capsw" placeholder="N.I.N.A."></label>
+            <label class="field"><span>Processing</span><input data-r="processing" list="procsw" placeholder="PixInsight"></label>
+          </div>
+        </details>
+        <div class="derived" id="derived"></div>
+      </div>
+
+      <div class="step">
+        <h3><span class="idx">04</span>Session</h3>
+        <div id="exps"></div>
+        <button class="btn line sm" id="add-exp">+ Add filter</button>
+        <div class="tot" id="tot"></div>
+        <div class="fgrid" style="margin-top:18px">
+          <label class="field" style="grid-column: span 2"><span>Nights (dates)</span><input id="dates" placeholder="2026-11-02, 2026-11-05"></label>
+          <label class="field"><span>Bortle</span><select id="bortle"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
+          <label class="field"><span>Location</span><input id="loc" placeholder="Backyard"></label>
+          <label class="field"><span>Drizzle ×</span><input id="drizzle" type="number" placeholder="1"></label>
+        </div>
+        <label class="field" style="margin-top:14px"><span>Your words (optional, shown above the auto write-up)</span><textarea id="story" placeholder="A wolf walked past the tripod on night two…"></textarea></label>
+      </div>
+
+      <div class="step" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn red" id="go" disabled>Process capture →</button>
+        <span class="where" id="go-why">Add a final image and a target to begin.</span>
+      </div>
+      <div class="step">
+        <div class="label">Re-process an existing capture</div>
+        <div class="existing" id="existing"></div>
+      </div>
+    </div>
+
+    <!-- ============ OUTPUT ============ -->
+    <div class="out">
+      <div class="panel">
+        <div class="label" style="margin-bottom:14px">Pipeline</div>
+        <ul class="pipe" id="pipe">
+          <li data-s="target"><i></i>Identify target</li>
+          <li data-s="solve"><i></i>Plate solve against Gaia / Tycho-2</li>
+          <li data-s="images"><i></i>Build web image + thumbnail</li>
+          <li data-s="sub"><i></i>Align sub to final, match stretch</li>
+          <li data-s="objects"><i></i>Find objects in the frame</li>
+          <li data-s="write"><i></i>Palette, facts and write-up</li>
+        </ul>
+        <div class="console" id="console">Waiting for input…</div>
+        <div class="preview" id="preview"></div>
+        <div class="result" id="result">
+          <div id="badges" style="margin-top:6px"></div>
+          <div class="seg" id="pv-mode" style="margin-top:10px"><button class="on" data-m="stars">Matched stars</button><button data-m="objects">Objects</button><button data-m="sub">Sub (aligned)</button></div>
+          <h2 id="r-title" style="font-size:36px;margin-top:22px"></h2>
+          <div class="label" id="r-sub" style="margin-top:8px"></div>
+          <div class="story" id="r-story"></div>
+          <div class="savebar">
+            <button class="btn" id="save">Save to site</button>
+            <a class="btn line sm" id="view" href="#" style="display:none">Open photo page →</a>
+            <span class="where" id="where"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<datalist id="scopes"></datalist><datalist id="cams"></datalist>
+<datalist id="mounts"><option>ZWO AM5</option><option>ZWO AM3</option><option>Sky-Watcher EQ6-R Pro</option><option>Sky-Watcher HEQ5 Pro</option><option>Sky-Watcher Star Adventurer GTi</option><option>Sky-Watcher Star Adventurer 2i</option><option>iOptron CEM40</option><option>iOptron CEM26</option><option>iOptron HAE29</option><option>iOptron SkyGuider Pro</option><option>Rainbow Astro RST-135</option><option>Celestron CGX</option><option>Celestron AVX</option><option>Losmandy G11</option><option>10Micron GM1000 HPS</option></datalist>
+<datalist id="capsw"><option>N.I.N.A.</option><option>ASIAIR</option><option>Ekos / KStars</option><option>Sequence Generator Pro</option><option>APT</option><option>Seestar app</option></datalist>
+<datalist id="procsw"><option>PixInsight</option><option>Siril</option><option>Astro Pixel Processor</option><option>Photoshop</option><option>GraXpert</option><option>DeepSkyStacker</option></datalist>
+
+<script src="js/config.js"></script>
+<script src="js/targets.js"></script>
+<script src="js/photos-data.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/common.js"></script>
+<script src="js/pipeline.js"></script>
+<script src="js/studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sammy Astrophotography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="photo">
+
+<section class="viewer" id="viewer">
+  <div class="stage">
+    <div class="frame" id="frame">
+      <img id="main" alt="">
+      <img id="survey" class="ov" alt="" style="display:none;object-fit:fill">
+      <svg class="ov" id="ov" preserveAspectRatio="none"></svg>
+      <div class="wipe-bar" id="bar" style="display:none"></div>
+    </div>
+  </div>
+  <div class="loupe" id="loupe"></div>
+  <div class="vhud" style="top:90px;left:28px"><span id="hud-no"></span><br><b id="hud-title"></b></div>
+  <div class="vhud" style="top:90px;right:28px;text-align:right" id="hud-solve"></div>
+  <div class="vhud" style="bottom:96px;left:28px" id="hud-cursor">RA —<br>DEC —</div>
+  <div class="dock" id="dock">
+    <button data-t="loupe" class="on" title="Magnifier (L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>Loupe</button>
+    <button data-t="annotate" title="Label objects (O)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="7" r="3.5"/><path d="M9 4.5h5.5M10.5 8h4"/></svg>Annotate</button>
+    <button data-t="grid" title="RA/Dec grid"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 5.5c4-1.5 10-1.5 14 0M1 10.5c4 1.5 10 1.5 14 0M5.5 1v14M10.5 1v14"/></svg>Grid</button>
+    <button data-t="moon" title="Full Moon to scale (M)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 2.5a6 6 0 1 0 2.5 8.5A5 5 0 0 1 11 2.5z"/></svg>Moon</button>
+    <button data-t="compare" title="Compare with the DSS2 survey"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M8 2.5v11"/></svg>Survey</button>
+    <a id="b-atlas" title="Show in the atlas"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2 2 2 11 0 13M8 1.5c-2 2-2 11 0 13"/></svg>Atlas</a>
+    <button data-t="full" title="Full screen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></button>
+  </div>
+</section>
+
+<section class="sec" style="border-top:1px solid var(--rule)">
+  <div class="wrap">
+    <div class="ph-grid">
+      <div>
+        <div class="idx" id="kind"></div>
+        <h1 class="ph-title" id="title" style="margin-top:18px"></h1>
+        <div class="label" id="cat" style="margin-top:16px"></div>
+        <div class="story" id="story"></div>
+        <div class="callout" id="light"></div>
+        <div style="margin-top:36px"><div class="label">Also in this frame</div><div class="objlist" id="objs"></div></div>
+      </div>
+      <div>
+        <dl class="spec" id="specs"></dl>
+        <div style="margin-top:34px"><div class="label">Integration by filter</div><div class="fbar" id="fbar"></div><div class="flegend" id="flegend"></div></div>
+        <div style="margin-top:34px"><div class="label">Best months to shoot it (from mid-northern latitudes)</div><div class="months" id="months"></div></div>
+        <div style="margin-top:34px"><div class="label">Palette</div><div id="pal" style="display:flex;gap:4px;margin-top:12px"></div></div>
+      </div>
+    </div>
+    <div class="facts" id="facts"></div>
+  </div>
+</section>
+
+<section class="sec" id="integration">
+  <div class="wrap">
+    <div class="sec-head"><div class="idx">// PROCESS</div><h2 class="h2">Watch it integrate.</h2></div>
+    <div id="int"></div>
+  </div>
+</section>
+
+<div class="wrap"><nav class="pn" id="pn"></nav></div>
+
+<script src="js/config.js"></script>
+<script src="js/targets.js"></script>
+<script src="js/photos-data.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/common.js"></script>
+<script src="js/stack.js"></script>
+<script src="js/photo.js"></script>
+</body>
+</html>

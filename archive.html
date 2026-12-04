@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive · Sammy Astrophotography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="archive">
+<div class="wrap">
+  <div class="page-head">
+    <div class="idx">// ARCHIVE</div>
+    <div><h1 class="mega" style="font-size:clamp(56px,8vw,120px)">Every capture.</h1><p class="lede" id="lede" style="margin-top:20px"></p></div>
+  </div>
+  <div class="toolbar">
+    <div class="pills" id="types"></div>
+    <div class="pills">
+      <input class="search" id="q" placeholder="Search name, catalog, gear…" aria-label="Search">
+      <select class="pill" id="sort" aria-label="Sort">
+        <option value="date">Newest</option><option value="hours">Most integration</option><option value="far">Farthest</option>
+        <option value="near">Nearest</option><option value="ra">By season (RA)</option><option value="size">Widest field</option>
+      </select>
+      <div class="seg" id="view"><button class="on" data-v="grid">Grid</button><button data-v="log">Logbook</button></div>
+    </div>
+  </div>
+  <div id="out" style="margin-bottom:120px"></div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/targets.js"></script>
+<script src="js/photos-data.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let type = "All", sort = "date", view = localStorage.getItem("archive-view") || "grid", q = "";
+const tot = PHOTOS.reduce((a, p) => a + U.hours(p), 0);
+$("lede").textContent = `${PHOTOS.length} deep-sky photographs · ${U.fmtNum(tot)} hours of light · every one plate-solved and placed on the sky.`;
+const types = ["All", ...new Set(PHOTOS.map((p) => p.type))];
+$("types").innerHTML = types.map((t) => `<button class="pill ${t === type ? "on" : ""}">${t}</button>`).join("");
+$("types").querySelectorAll("button").forEach((b) => (b.onclick = () => { type = b.textContent; $("types").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
+$("sort").onchange = (e) => { sort = e.target.value; draw(); };
+$("q").oninput = (e) => { q = e.target.value.toLowerCase(); draw(); };
+$("view").querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.v === view); b.onclick = () => { view = b.dataset.v; localStorage.setItem("archive-view", view); $("view").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); draw(); }; });
+const S = { date: (a, b) => b.date.localeCompare(a.date), hours: (a, b) => U.hours(b) - U.hours(a), far: (a, b) => (b.distanceLy || 0) - (a.distanceLy || 0),
+  near: (a, b) => (a.distanceLy || 1e12) - (b.distanceLy || 1e12), ra: (a, b) => U.centre(a)[0] - U.centre(b)[0], size: (a, b) => U.fov(b)[0] - U.fov(a)[0],
+  title: (a, b) => a.title.localeCompare(b.title), filters: (a, b) => Object.keys(U.filterHours(a)).join().localeCompare(Object.keys(U.filterHours(b)).join()),
+  subs: (a, b) => U.subs(b) - U.subs(a), scale: (a, b) => (a.derived?.scaleArcsec || 0) - (b.derived?.scaleArcsec || 0), con: (a, b) => a.constellation.localeCompare(b.constellation) };
+function draw() {
+  const list = PHOTOS.filter((p) => (type === "All" || p.type === type) && (!q || JSON.stringify([p.title, p.catalog, p.constellation, p.type, p.rig]).toLowerCase().includes(q))).sort(S[sort] || S.date);
+  if (!list.length) return ($("out").innerHTML = `<p class="lede">${PHOTOS.length ? "Nothing matches." : "No captures yet. The first ones are on their way."}</p>`);
+  if (view === "grid") { $("out").innerHTML = `<div class="archive">${list.map(U.card).join("")}</div>`; U.reveal($("out")); return; }
+  const cols = [["", ""], ["No.", ""], ["Target", "title"], ["Constellation", "con"], ["Filters", "filters"], ["Subs", "subs", 1], ["Integration", "hours", 1], ["Scale", "scale", 1], ["Field", "size", 1], ["Distance", "far", 1], ["Date", "date", 1]];
+  $("out").innerHTML = `<div class="tbl-wrap"><table class="log"><thead><tr>${cols.map(([t, k, n]) => `<th data-k="${k}" class="${n ? "n" : ""} ${k === sort ? "on" : ""}">${t}${k === sort ? " ↓" : ""}</th>`).join("")}</tr></thead><tbody>${list.map((p) => `
+    <tr data-id="${p.id}"><td><img src="${p.image.thumb}" alt="" loading="lazy"></td><td class="m">${U.no(p)}</td><td><b style="font-weight:500">${p.title}</b><div class="m" style="font-size:11px">${p.catalog}</div></td>
+    <td>${p.constellation}</td><td>${U.chips(p)}</td><td class="n">${U.fmtNum(U.subs(p))}</td><td class="n">${U.fmtH(U.hours(p))}</td>
+    <td class="n">${p.derived?.scaleArcsec ? p.derived.scaleArcsec.toFixed(2) + "″" : "—"}</td><td class="n">${U.fmtAngle(U.fov(p)[0])}</td><td class="n">${U.fmtDist(p.distanceLy)}</td><td class="n">${U.fmtDate(p.date)}</td></tr>`).join("")}</tbody></table></div>`;
+  $("out").querySelectorAll("th[data-k]").forEach((th) => th.dataset.k && (th.onclick = () => { sort = th.dataset.k; if ([...$("sort").options].some((o) => o.value === sort)) $("sort").value = sort; draw(); }));
+  $("out").querySelectorAll("tbody tr").forEach((tr) => (tr.onclick = () => (location.href = `photo.html?id=${tr.dataset.id}`)));
+}
+draw();
+</script>
+</body>
+</html>
