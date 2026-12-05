@@ -8,8 +8,8 @@ window.PHOTOS = [
   "constellation": "Cassiopeia",
   "distanceLy": 7500,
   "fact": "At its centre the Melotte 15 cluster is carving the gas into pillars.",
-  "ra": 38.175,
-  "dec": 61.45,
+  "ra": 40.744755352058974,
+  "dec": 61.29129254725707,
   "date": "2026-11-26",
   "nights": [
    "2026-11-26"
@@ -30,8 +30,8 @@ window.PHOTOS = [
   },
   "wcs": {
    "crval": [
-    38.175,
-    61.45
+    40.744755352058974,
+    61.29129254725707
    ],
    "crpix": [
     1200,
@@ -39,19 +39,22 @@ window.PHOTOS = [
    ],
    "cd": [
     [
-     -0.00128146,
-     0
+     0.00003268047723428576,
+     -0.0026748003638417087
     ],
     [
-     0,
-     -0.00128146
+     0.0026748003638417087,
+     0.00003268047723428576
     ]
    ],
    "w": 2400,
    "h": 2400
   },
   "solve": {
-   "solved": false
+   "solved": false,
+   "manual": true,
+   "rotation": 90.7,
+   "flipped": false
   },
   "sub": {
    "simulated": true
@@ -66,10 +69,25 @@ window.PHOTOS = [
     "named": true
    },
    {
+    "id": "Soul Nebula",
+    "ra": 42.75,
+    "dec": 60.42,
+    "sizeArcmin": 0,
+    "type": "Emission nebula",
+    "named": true
+   },
+   {
     "id": "Sh2-190",
     "ra": 38.34641,
     "dec": 61.442231,
     "sizeArcmin": 150,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "Sh2-199",
+    "ra": 43.639796,
+    "dec": 60.409298,
+    "sizeArcmin": 120,
     "type": "Emission nebula"
    },
    {
@@ -94,11 +112,102 @@ window.PHOTOS = [
     "type": "Open cluster"
    },
    {
+    "id": "Sh2-198",
+    "ra": 42.507532,
+    "dec": 59.699903,
+    "sizeArcmin": 9,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "Sh2-200",
+    "ra": 47.687701,
+    "dec": 62.815411,
+    "sizeArcmin": 6,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "Sh2-197",
+    "ra": 40.480865,
+    "dec": 59.645951,
+    "sizeArcmin": 5,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "Sh2-201",
+    "ra": 45.793134,
+    "dec": 60.478263,
+    "sizeArcmin": 5,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "IC 1871",
+    "ra": 46.6002,
+    "dec": 60.6833,
+    "sizeArcmin": 4,
+    "type": "?"
+   },
+   {
+    "id": "Sh2-196",
+    "ra": 42.829952,
+    "dec": 62.231386,
+    "sizeArcmin": 4,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "Sh2-195",
+    "ra": 40.025135,
+    "dec": 59.648739,
+    "sizeArcmin": 3,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "Sh2-191",
+    "ra": 39.163818,
+    "dec": 59.637265,
+    "sizeArcmin": 2,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "Sh2-193",
+    "ra": 41.885514,
+    "dec": 62.004055,
+    "sizeArcmin": 2,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "Sh2-194",
+    "ra": 41.832923,
+    "dec": 61.937714,
+    "sizeArcmin": 2,
+    "type": "Emission nebula"
+   },
+   {
+    "id": "IC 289",
+    "ra": 47.5752,
+    "dec": 61.3166,
+    "sizeArcmin": 0.6,
+    "type": "Planetary nebula"
+   },
+   {
     "id": "IC 1824",
     "ra": 40.3252,
     "dec": 61.6166,
     "sizeArcmin": 0,
     "type": "Open cluster"
+   },
+   {
+    "id": "IC 1831",
+    "ra": 41.0252,
+    "dec": 63.5999,
+    "sizeArcmin": 0,
+    "type": ""
+   },
+   {
+    "id": "IC 1851",
+    "ra": 42.9502,
+    "dec": 58.3166,
+    "sizeArcmin": 0,
+    "type": "?"
    }
   ],
   "palette": {
@@ -127,8 +236,7 @@ window.PHOTOS = [
    {
     "filter": "Dual-band",
     "sub": 60,
-    "count": 120,
-    "gain": 90
+    "count": 120
    }
   ],
   "bortle": 7,
@@ -136,17 +244,17 @@ window.PHOTOS = [
   "moon": 0.92,
   "story": "",
   "derived": {
-   "scaleArcsec": 4.61325678,
-   "fovW": 3.07550452,
-   "fovH": 3.07550452,
-   "sizeLy": 402.67929146
+   "scaleArcsec": 9.629999999999997,
+   "fovW": 6.419999999999999,
+   "fovH": 6.419999999999999,
+   "sizeLy": 841.25639994396
   },
   "added": "2026-12-04",
   "auto": {
    "paragraphs": [
     "Heart Nebula is an emission nebula in Cassiopeia, about 7,500 light-years away. At its centre the Melotte 15 cluster is carving the gas into pillars.",
     "This photograph stacks 120 exposures, 2 hours of light under Bortle 7 skies, through Samyang / Rokinon 135mm f/2 and ZWO ASI071MC Pro. Narrowband filters (Dual-band) pass only the light of glowing hydrogen, cutting through light pollution and moonlight. Much of it was shot under a 92% Moon.",
-    "The frame spans 3.08° × 3.08° of sky, about 400 light-years across at the distance of Heart Nebula. Also in the field: Sh2-190, NGC 896, IC 1795, NGC 1027, IC 1824."
+    "The frame spans 6.42° × 6.42° of sky, about 840 light-years across at the distance of Heart Nebula. Also in the field: Soul Nebula, Sh2-190, Sh2-199, NGC 896, IC 1795 and 15 more."
    ]
   }
  },
