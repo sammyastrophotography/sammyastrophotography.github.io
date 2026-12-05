@@ -18,22 +18,27 @@
   function list(q = "") {
     q = q.toLowerCase();
     $("list").innerHTML = P.filter((p) => (p.title + p.catalog + p.constellation + p.type).toLowerCase().includes(q)).map((p) =>
-      `<div class="it ${selected === p ? "on" : ""}" data-id="${p.id}"><img src="${p.image.thumb}" alt=""><div><b>${p.title}</b><span>${(p.catalog || p.type).toUpperCase()}</span></div><span>${U.fmtAngle(U.fov(p)[0])}</span></div>`).join("");
+      `<div class="it ${selected === p ? "on" : ""}" data-id="${p.id}"><img src="${U.src(p, "thumb")}" alt="" loading="lazy"><div><b>${p.title}</b><span>${(p.catalog || p.type).toUpperCase()}</span></div><span>${U.fmtAngle(U.fov(p)[0])}</span></div>`).join("");
     $("list").querySelectorAll(".it").forEach((el) => (el.onclick = () => fly(U.byId(el.dataset.id))));
   }
   $("q").oninput = (e) => list(e.target.value); list();
 
   /* ---------- info card ---------- */
+  const side = document.querySelector(".side");
+  const closeList = () => { side.classList.remove("open"); document.getElementById("t-list")?.classList.remove("on"); };
+  document.getElementById("t-list").onclick = () => { const on = side.classList.toggle("open"); document.getElementById("t-list").classList.toggle("on", on); if (on) $("info").classList.remove("on"); };
   function info(p) {
+    closeList();
     selected = p; list($("q").value);
     if (!p) return $("info").classList.remove("on");
     const o = userOp[p.id] ?? 1;
-    $("info").innerHTML = `<div class="label">${U.no(p)} · ${p.type} · ${p.constellation}</div><h3>${p.title}</h3>
+    $("info").innerHTML = `<button class="info-x" aria-label="Close" title="Close">✕</button><div class="label">${U.no(p)} · ${p.type} · ${p.constellation}</div><h3>${p.title}</h3>
       <div class="label"><b>${U.fmtH(U.hours(p))}</b> · ${U.fmtDist(p.distanceLy)} · ${U.fmtAngle(U.fov(p)[0])} field</div>
       <div class="label" style="margin-top:6px">${p.solve?.solved ? `Plate solved · ${p.solve.matched} stars · ${p.solve.rmsArcsec}″ RMS` : "Approximate placement"}</div>
       <div class="op"><span class="label">Survey</span><input type="range" min="0" max="100" value="${o * 100}" id="op"><span class="label">Photo</span></div>
-      <a class="btn sm" href="photo.html?id=${p.id}">Open photograph →</a>`;
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="photo.html?id=${p.id}">Open photograph →</a>${["localhost", "127.0.0.1"].includes(location.hostname) ? `<a class="btn line sm" href="studio.html#edit=${p.id}">Edit position &amp; rotation</a>` : ""}</div>`;
     const r = $("op"); U.fill(r); r.oninput = () => { U.fill(r); userOp[p.id] = r.value / 100; };
+    $("info").querySelector(".info-x").onclick = () => { info(null); drawFootprints(); };
     $("info").classList.add("on");
   }
 
@@ -105,7 +110,8 @@
       showStatusBar: false, showContextMenu: false, showCooLocation: false, showFov: false,
     });
     base = "mellinger";
-    try { aladin.setBackgroundColor("rgb(8,9,11)"); } catch (e) {}
+    const bg = () => { try { aladin.setBackgroundColor("rgb(8,9,11)"); } catch (e) {} };
+    bg(); setTimeout(bg, 800); setTimeout(bg, 2500);
     document.querySelector(".loading").remove();
     fpOverlay = A.graphicOverlay({ lineWidth: 1 }); aladin.addOverlay(fpOverlay); drawFootprints();
     requestAnimationFrame(tick);

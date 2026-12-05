@@ -8,7 +8,8 @@
   const GLASS = ".nav, .hcard, .toolbar, .dock, .stats > div, .charts > div, .tonight > *, .readout > div, .facts > div, .spec, .callout, .pn a, .panel, .studio .step, .info, .side .list, .side .search, .tbl-wrap, .kbd-help .panel, .btn.line, .seg, .stack-view .hud span, footer nav a, .objlist span, .atl-dock .dock";
   const REFRACT = ".nav, .hcard, .toolbar, .dock, .stats > div, .facts > div, .info, .pn a, .btn.line, .kbd-help .panel, .atl-dock .dock";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const chromium = !!(navigator.userAgentData && navigator.userAgentData.brands.some((b) => /Chromium/.test(b.brand)));
+  // refraction is GPU-heavy: desktop Chromium only (phones keep the frosted glass)
+  const chromium = !!(navigator.userAgentData && navigator.userAgentData.brands.some((b) => /Chromium/.test(b.brand))) && !matchMedia("(pointer: coarse)").matches && innerWidth > 760;
   const root = document.documentElement;
   if (chromium) root.classList.add("lg-refract");
 
@@ -129,14 +130,40 @@
   const onScroll = () => { root.classList.toggle("scrolled", scrollY > 40); root.style.setProperty("--scroll", scrollY); };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-  /* ---------- soft page transitions ---------- */
+  /* ---------- build-up / tear-down between pages ----------
+     On arrival, the first-screen pieces assemble one after another (rise, sharpen, settle).
+     On leaving, they lift away in reverse order while a soft swoosh plays. */
+  const BUILD = [".hero .wrap > div > .label", ".hero .lede", ".hero .cta > *", ".hcard", ".hc-row", ".page-head > *", ".toolbar",
+    ".a-head > *", ".side", ".atl-dock", ".vhud", ".viewer .dock", ".studio > div > .step", ".out .panel", ".sec-head > *"];
+  function build() {
+    let i = 0;
+    const seen = new Set();
+    BUILD.forEach((sel) => document.querySelectorAll(sel).forEach((el) => {
+      if (seen.has(el) || el.getBoundingClientRect().top > innerHeight * 1.05 || el.closest(".reveal")) return;
+      seen.add(el); el.style.setProperty("--i", Math.min(i++, 14)); el.classList.add("build");
+      el.addEventListener("animationend", () => el.classList.add("built"), { once: true });
+    }));
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(build)); else requestAnimationFrame(build);
+  // the home hero cards are drawn by script: catch them too
+  setTimeout(build, 60);
+
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]");
-    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target || reduce) return;
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
     const u = new URL(a.href, location.href);
-    if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
-    e.preventDefault(); root.classList.add("leaving");
-    setTimeout(() => (location.href = a.href), 280);
+    if (u.origin !== location.origin) return;
+    if (u.pathname === location.pathname && u.hash) return;
+    e.preventDefault();
+    // nav tabs: the glass droplet hops onto the tab you picked before the page lifts away
+    const blob = a.closest(".nav ul")?.querySelector(".glide");
+    if (blob) { blob.classList.remove("pop"); void blob.offsetWidth; blob.classList.add("pop"); }
+    // reverse stagger for the tear-down
+    const parts = [...document.querySelectorAll(".build, .reveal.in")].filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+    parts.forEach((el, k) => el.style.setProperty("--o", parts.length - k));
+    root.classList.add("leaving");
+    setTimeout(() => (location.href = a.href), 420);
   });
   addEventListener("pageshow", () => root.classList.remove("leaving"));
+
 })();

@@ -8,3 +8,4 @@ js/pipeline.js
 js/placer.js
 serve.ps1
 Studio.cmd
+js/editor.js

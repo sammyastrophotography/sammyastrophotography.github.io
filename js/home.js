@@ -40,8 +40,8 @@
     [new Set(P.map((p) => p.constellation)).size, "constellations"], [U.fmtDist(far?.distanceLy), "farthest light"],
     [U.fmtNum(stars), "catalog stars matched"], [P[0] ? P[0].title : "—", "latest capture"],
   ].map(([b, t]) => `<span><b>${b}</b> ${t}</span>`).join("");
-  $("ticker").innerHTML = items + items;
-  if (!P.length) document.querySelector(".ticker").style.display = "none";
+  if ($("ticker")) $("ticker").innerHTML = items + items;
+  if (!P.length && document.querySelector(".ticker")) document.querySelector(".ticker").style.display = "none";
 
   /* ---------- strip ---------- */
   $("strip").innerHTML = P.length ? P.slice(0, 10).map(U.card).join("") : `<div class="cap"><div class="im" style="display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at center, var(--ink-3), var(--ink-2))"><div><div class="label">Coming soon</div><h3 style="margin-top:12px">First light is on its way.</h3></div></div></div>`;
@@ -70,7 +70,7 @@
       const x = X(p.distanceLy); lvl = x - lastX < 3.4 ? (lvl + 1) % 4 : 0; lastX = x;
       h += `<a class="obj" href="photo.html?id=${p.id}" style="left:${x}%"><span class="nm">${p.title} · ${U.fmtDist(p.distanceLy)}</span><img src="${p.image.thumb}" alt=""><span class="stem" style="height:${24 + lvl * 50}px"></span></a>`;
     });
-    $("ltm").innerHTML = h;
+    if ($("ltm")) $("ltm").innerHTML = h;
   })();
 
   /* ---------- sky map ---------- */
@@ -147,20 +147,16 @@
       <path d="M27 ${27 - r} A ${r} ${r} 0 0 ${limb} 27 ${27 + r} A ${rx} ${r} 0 0 ${term} 27 ${27 - r} Z" fill="#f2f0eb"/></svg>`;
     const latest = P[0], tot = P.reduce((a, p) => a + U.hours(p), 0);
     $("hero-glass").innerHTML = `
-      <div class="hcard hc-sky" data-tilt>
+      <div class="hcard hc-sky">
         <div class="label">Sky tonight · ${home.name}</div>
         <div class="row">${moon}<div><div class="big">${m.name}</div><div class="small">${Math.round(m.illum * 100)}% illuminated</div></div></div>
         <div class="line"><span>Astronomical dark</span><span class="mono">${dark.length ? `${fmt(dark[0])} – ${fmt(dark.at(-1))}` : "none tonight"}</span></div>
         <div class="line"><span>Best target</span><span>${best && best.a > 25 ? `${best.p.title} · ${Math.round(best.a)}°` : P.length ? "Nothing high tonight" : "—"}</span></div>
       </div>
-      <a class="hcard hc-latest" data-tilt href="${latest ? `photo.html?id=${latest.id}` : "archive.html"}">
-        <div class="ph">${latest ? `<img src="${latest.image.thumb}" alt="${latest.title}">` : `<div style="text-align:center"><div class="label">Awaiting first light</div><div style="font-weight:700;margin-top:6px">The first photograph is on its way.</div></div>`}</div>
+      <a class="hcard hc-latest" href="${latest ? `photo.html?id=${latest.id}` : "archive.html"}">
+        <div class="ph">${latest ? `<img src="${U.src(latest, "thumb")}" alt="${latest.title}" decoding="async">` : `<div style="text-align:center"><div class="label">Awaiting first light</div><div style="font-weight:700;margin-top:6px">The first photograph is on its way.</div></div>`}</div>
         <div class="meta"><div><div class="label" style="margin:0 0 4px">Latest capture</div><h3>${latest ? latest.title : "Coming soon"}</h3></div><span class="sm">${latest ? U.fmtH(U.hours(latest)) : ""}</span></div>
       </a>
-      <div class="hc-row">
-        <div class="hcard"><div class="n">${U.fmtNum(tot)}<span style="font-size:14px;color:var(--muted)"> h</span></div><div class="label">Integration</div></div>
-        <div class="hcard"><div class="n">${P.length}</div><div class="label">Captures</div></div>
-        <div class="hcard"><div class="n">${new Set(P.map((p) => p.constellation)).size}</div><div class="label">Constellations</div></div>
-      </div>`;
+`;
   }
 })();

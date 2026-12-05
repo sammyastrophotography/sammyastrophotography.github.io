@@ -19,7 +19,14 @@ window.PHOTOS = [
    "thumb": "photos/ic1805-thumb.jpg",
    "sub": "photos/ic1805-sub.jpg",
    "w": 2400,
-   "h": 2400
+   "h": 2400,
+   "webp": {
+    "lg": "photos/ic1805-2400.webp",
+    "sm": "photos/ic1805-1200.webp",
+    "thumb": "photos/ic1805-thumb.webp",
+    "sub": "photos/ic1805-sub.webp"
+   },
+   "og": "photos/ic1805-og.jpg"
   },
   "wcs": {
    "crval": [
@@ -162,7 +169,14 @@ window.PHOTOS = [
    "thumb": "photos/ngc1499-thumb.jpg",
    "sub": "photos/ngc1499-sub.jpg",
    "w": 2297,
-   "h": 2296
+   "h": 2296,
+   "webp": {
+    "lg": "photos/ngc1499-2400.webp",
+    "sm": "photos/ngc1499-1200.webp",
+    "thumb": "photos/ngc1499-thumb.webp",
+    "sub": "photos/ngc1499-sub.webp"
+   },
+   "og": "photos/ngc1499-og.jpg"
   },
   "wcs": {
    "crval": [

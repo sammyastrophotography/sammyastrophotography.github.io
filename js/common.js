@@ -5,7 +5,7 @@
 
   /* ---------- night vision (red light mode, remembered) ---------- */
   if (localStorage.getItem("nv") === "1") document.documentElement.classList.add("nv");
-  U.toggleNV = () => localStorage.setItem("nv", document.documentElement.classList.toggle("nv") ? "1" : "0");
+  U.toggleNV = () => { const on = document.documentElement.classList.toggle("nv"); localStorage.setItem("nv", on ? "1" : "0"); };
 
   /* ---------- nav ---------- */
   const page = document.body.dataset.page || "";
@@ -15,14 +15,14 @@
   const L = (href, id, t) => `<li><a href="${href}" class="${page === id ? "on" : ""}">${t}</a></li>`;
   nav.innerHTML = `
     <a class="brand" href="index.html">${U.reticleIcon}<span>${S.name}</span></a>
-    <ul>${L("archive.html", "archive", "Archive")}${L("atlas.html", "atlas", "Atlas")}${L("index.html#integration", "", "Process")}${L("index.html#tonight", "", "Tonight")}${L("index.html#logbook", "", "Logbook")}</ul>
+    <ul>${L("archive.html", "archive", "Archive")}${L("atlas.html", "atlas", "Atlas")}${L("index.html#tonight", "", "Tonight")}</ul>
     <div class="right">
       <button class="nvbtn" id="nv-btn" title="Red light mode for use at the telescope (N)"><i></i><span>Night vision</span></button>
     </div>`;
   document.body.prepend(nav);
   // liquid glass: the sky behind every page (not the atlas, which draws its own), then load the glass engine
   if (!document.body.dataset.nobg) document.body.insertAdjacentHTML("afterbegin", `<div class="sky-bg" aria-hidden="true"></div><div class="sky-veil" aria-hidden="true"></div>`);
-  { const s = document.createElement("script"); s.src = "js/glass.js"; document.head.append(s); }
+  ["js/glass.js"].forEach((src) => { const s = document.createElement("script"); s.src = src; s.async = false; document.head.append(s); });
   nav.querySelector("#nv-btn").onclick = U.toggleNV;
 
   if (!document.body.dataset.nofooter) {
@@ -65,6 +65,9 @@
   U.centre = (p) => (p.wcs ? Sky.pix2world(p.wcs, p.wcs.w / 2, p.wcs.h / 2) : [p.ra, p.dec]);
   U.fov = (p) => (p.wcs ? [p.wcs.w * Sky.wcsScale(p.wcs), p.wcs.h * Sky.wcsScale(p.wcs)] : [p.fov || 1, (p.fov || 1) * 0.66]);
   U.byId = (id) => P.find((p) => p.id === id);
+  // fast images: WebP sizes made by the Studio, falling back to the original JPEGs
+  U.src = (p, k = "lg") => (p.image.webp && p.image.webp[k]) || { lg: p.image.final, sm: p.image.final, thumb: p.image.thumb, sub: p.image.sub }[k];
+  U.srcset = (p) => (p.image.webp ? `srcset="${p.image.webp.thumb} 760w, ${p.image.webp.sm} 1200w, ${p.image.webp.lg} 2400w"` : "");
   U.sorted = () => [...P].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   U.no = (p) => "LOG-" + String(U.sorted().reverse().indexOf(p) + 1).padStart(3, "0");
   U.filterColor = (f) => ({ L: "var(--f-l)", R: "var(--f-r)", G: "var(--f-g)", B: "var(--f-b)", Ha: "var(--ha)", OIII: "var(--oiii)", SII: "var(--sii)", OSC: "#c9a8ff", "L-eXtreme": "#ff8a7a", "L-eNhance": "#ff9e8a", "Dual-band": "#ff8a7a", UVIR: "#c9a8ff" }[f] || "#999");
@@ -123,7 +126,7 @@
   U.chips = (p) => `<span class="chip-f">${Object.keys(U.filterHours(p)).map((f) => `<i style="--c:${U.filterColor(f)}">${U.filterLabel(f)}</i>`).join("")}</span>`;
   U.card = (p) => `
     <a class="cap reveal" href="photo.html?id=${p.id}">
-      <div class="im"><img src="${p.image.thumb || p.image.final}" alt="${p.title}" loading="lazy"><div class="tag">${U.chips(p)}</div></div>
+      <div class="im"><img src="${U.src(p, "sm")}" ${U.srcset(p)} sizes="(max-width: 760px) 90vw, (max-width: 1400px) 50vw, 700px" alt="${p.title}" loading="lazy" decoding="async"><div class="tag">${U.chips(p)}</div></div>
       <div class="row"><div><h3>${p.title}</h3><div class="sub">${p.catalog || p.type} · ${p.constellation}</div></div>
       <div style="text-align:right"><div class="no">${U.no(p)}</div><div class="sub">${U.fmtH(U.hours(p))}</div></div></div>
     </a>`;

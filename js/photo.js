@@ -9,31 +9,34 @@
 
   /* ---------- viewer ---------- */
   const img = $("main"), ov = $("ov");
-  img.src = p.image.final; img.alt = p.title;
+  img.src = U.src(p, "lg"); img.alt = p.title; img.decoding = "async";
   ov.setAttribute("viewBox", `0 0 ${w.w} ${w.h}`);
   $("hud-no").textContent = `${U.no(p)} · ${p.constellation.toUpperCase()}`;
   $("hud-title").textContent = p.title.toUpperCase();
   $("hud-solve").innerHTML = p.solve?.solved
     ? `PLATE SOLVED<br><b>${p.solve.matched}</b> ${p.solve.catalog.toUpperCase()} STARS · <b>${p.solve.rmsArcsec}″</b> RMS<br>${sc * 3600 > 0 ? (sc * 3600).toFixed(2) : "—"}″/PX · ROT <b>${p.solve.rotation}°</b>`
-    : `APPROXIMATE PLACEMENT<br>(not plate solved)`;
+    : p.solve?.manual ? `PLACED BY HAND<br>ROT <b>${p.solve.rotation}°</b> · ${(sc * 3600).toFixed(2)}″/PX` : `APPROXIMATE PLACEMENT<br>(not plate solved)`;
   $("b-atlas").href = `atlas.html#${p.id}`;
 
   const fitFrame = () => { // size the frame to the displayed image so overlays line up
-    const r = img.getBoundingClientRect(); $("frame").style.width = r.width + "px"; $("frame").style.height = r.height + "px";
+    $("frame").style.width = img.offsetWidth + "px"; $("frame").style.height = img.offsetHeight + "px"; // layout size, unaffected by zoom
   };
   img.onload = fitFrame; addEventListener("resize", fitFrame);
 
   // live RA/Dec under the cursor
   const pix = (e) => { const r = img.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * w.w, ((e.clientY - r.top) / r.height) * w.h, r]; };
-  const tools = { loupe: true, annotate: false, grid: false, moon: false, compare: false };
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const tools = { loupe: !touch, annotate: false, grid: false, moon: false, compare: false };
+  document.querySelector(".dock [data-t=loupe]")?.classList.toggle("on", tools.loupe);
+  if (touch) document.querySelector(".dock [data-t=loupe]")?.remove(); // no hover on touch screens: pinch to zoom instead
   const loupe = $("loupe");
   $("viewer").addEventListener("pointermove", (e) => {
     const [x, y, r] = pix(e), inside = x >= 0 && y >= 0 && x <= w.w && y <= w.h;
     if (inside) { const [ra, dec] = Sky.pix2world(w, x, y); $("hud-cursor").innerHTML = `RA <b>${U.fmtRA(ra)}</b><br>DEC <b>${U.fmtDec(dec)}</b>`; }
-    if (tools.loupe && !tools.compare && inside) {
+    if (tools.loupe && !tools.compare && inside && !document.documentElement.classList.contains("zoomed")) {
       const Z = 3, v = $("viewer").getBoundingClientRect();
       loupe.style.display = "block"; loupe.style.left = e.clientX - v.left - 120 + "px"; loupe.style.top = e.clientY - v.top - 120 + "px";
-      loupe.style.backgroundImage = `url(${p.image.final})`; loupe.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
+      loupe.style.backgroundImage = `url(${img.currentSrc || img.src})`; loupe.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
       loupe.style.backgroundPosition = `${-(e.clientX - r.left) * Z + 120}px ${-(e.clientY - r.top) * Z + 120}px`;
     } else loupe.style.display = "none";
     if (dragging) { split = Math.min(1, Math.max(0, x / w.w)); wipe(); }
@@ -161,4 +164,94 @@
 
   const i = list.indexOf(p), prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
   $("pn").innerHTML = `<a href="photo.html?id=${prev.id}"><span class="label">← Previous</span><b>${prev.title}</b></a><a href="photo.html?id=${next.id}"><span class="label">Next →</span><b>${next.title}</b></a>`;
+
+  /* ---------- deep zoom ----------
+     Pinch, Ctrl/⌘ + scroll, double-click or the Zoom button. Drag to pan while zoomed.
+     Plain scrolling still scrolls the page. Past the web image's detail, the full-resolution
+     file streams in; overlays, grid and RA/Dec stay locked because they live in the same frame. */
+  (() => {
+    const frame = $("frame"), stage = document.querySelector(".viewer .stage"), pill = $("hud-zoom");
+    const fullW = p.image.fullW || w.w; let z = 1, tx = 0, ty = 0, hiRes = false, loadingHi = false;
+    const zMax = () => Math.max(3, (fullW / Math.max(1, img.offsetWidth)) * 1.6);
+    const clamp = () => {
+      const s = stage.getBoundingClientRect(), mx = Math.max(0, (img.offsetWidth * z - s.width) / 2), my = Math.max(0, (img.offsetHeight * z - s.height) / 2);
+      tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty));
+    };
+    const apply = (smooth) => {
+      clamp();
+      frame.style.transition = smooth ? "transform .5s var(--ease)" : "none";
+      frame.style.transform = z > 1.001 ? `translate(${tx}px, ${ty}px) scale(${z})` : "";
+      document.documentElement.classList.toggle("zoomed", z > 1.02);
+      const pct = Math.round(((z * img.offsetWidth) / fullW) * 100);
+      pill.textContent = z > 1.02 ? `${pct >= 98 && pct <= 102 ? "100%" : pct + "%"}${hiRes ? " · full res" : loadingHi ? " · loading full res…" : ""}  ✕` : "";
+      pill.style.display = z > 1.02 ? "" : "none";
+      maybeHiRes();
+    };
+    const maybeHiRes = () => {
+      if (hiRes || loadingHi || !p.image.full || z * img.offsetWidth < w.w * 0.85) return;
+      loadingHi = true;
+      const hi = new Image(); hi.decoding = "async";
+      hi.onload = () => { img.src = hi.src; hiRes = true; loadingHi = false; apply(); };
+      hi.onerror = () => (loadingHi = false);
+      hi.src = p.image.full;
+    };
+    // zoom so the screen point (cx, cy) stays under the cursor
+    const zoomAt = (nz, cx, cy, smooth) => {
+      nz = Math.min(zMax(), Math.max(1, nz));
+      const s = stage.getBoundingClientRect(), ox = cx - (s.left + s.width / 2), oy = cy - (s.top + s.height / 2);
+      tx = ox - (ox - tx) * (nz / z); ty = oy - (oy - ty) * (nz / z); z = nz;
+      if (z === 1) { tx = 0; ty = 0; }
+      apply(smooth);
+    };
+    stage.addEventListener("wheel", (e) => {
+      if (!(e.ctrlKey || e.metaKey || z > 1.02)) return; // plain scroll at fit = page scroll
+      e.preventDefault(); zoomAt(z * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX, e.clientY);
+    }, { passive: false });
+    stage.addEventListener("dblclick", (e) => {
+      if (z > 1.02) return zoomAt(1, e.clientX, e.clientY, true);
+      zoomAt(Math.max(2, fullW / img.offsetWidth), e.clientX, e.clientY, true); // 100% of the full-resolution file
+    });
+    $("b-zoom").onclick = () => { const s = stage.getBoundingClientRect(); zoomAt(z > 1.02 ? 1 : Math.max(2, fullW / img.offsetWidth), s.left + s.width / 2, s.top + s.height / 2, true); };
+    pill.onclick = () => { z = 1; tx = ty = 0; apply(true); };
+    // pan + pinch
+    const pts = new Map(); let last = null, pinch = null;
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".wipe-bar, .dock")) return;
+      pts.set(e.pointerId, e);
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z }; }
+      else if (z > 1.02) { last = e; stage.setPointerCapture(e.pointerId); stage.classList.add("panning"); }
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e);
+      if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; zoomAt(pinch.z * (Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d), (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); return; }
+      if (last) { tx += e.clientX - last.clientX; ty += e.clientY - last.clientY; last = e; apply(); }
+    });
+    const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { last = null; stage.classList.remove("panning"); } };
+    stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+    document.addEventListener("keydown", (e) => {
+      if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      const s = stage.getBoundingClientRect(), c = [s.left + s.width / 2, s.top + s.height / 2];
+      if (e.key === "+" || e.key === "=") zoomAt(z * 1.5, ...c, true);
+      if (e.key === "-" || e.key === "_") zoomAt(z / 1.5, ...c, true);
+      if (e.key === "0") { z = 1; tx = ty = 0; apply(true); }
+    });
+    addEventListener("resize", () => apply());
+    apply();
+  })();
+})();
+/* Share: the /p/<id>.html link carries a rich preview (photo, title, integration) for Discord, iMessage, Instagram… */
+(function () {
+  const b = document.getElementById("b-share"), id = new URLSearchParams(location.search).get("id"), p = window.U && U.byId(id);
+  if (!b || !p) return;
+  const base = (SITE.url || location.origin).replace(/\/$/, "");
+  const url = p.image.og ? `${base}/p/${p.id}.html` : `${base}/photo.html?id=${p.id}`;
+  b.onclick = async () => {
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ title: p.title, text: `${p.title} · ${SITE.name}`, url });
+      await navigator.clipboard.writeText(url);
+      const pill = document.getElementById("hud-zoom"), was = pill.style.display, txt = pill.textContent;
+      pill.textContent = "Link copied ✓"; pill.style.display = "";
+      setTimeout(() => { pill.textContent = txt; pill.style.display = was; }, 1800);
+    } catch (e) { prompt("Copy this link:", url); }
+  };
 })();

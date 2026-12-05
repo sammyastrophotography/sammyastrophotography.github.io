@@ -7,6 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sammy Astrophotography">
+<meta property="og:title" content="Atlas · Sammy Astrophotography"><meta property="og:description" content="Deep-sky astrophotography, plate-solved and mapped onto the real sky.">
+<meta property="og:image" content="https://sammyastrophotography.github.io/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#08090b">
 <link rel="stylesheet" href="css/style.css">
 <style>
   body { overflow: hidden; height: 100vh; }
@@ -47,6 +51,18 @@
     background: rgba(12,14,19,.9); border: 1px solid var(--rule-2); color: var(--paper); padding: 9px 18px; border-radius: 999px; display: none; text-align: center; }
   .loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 1; }
   @media (max-width: 860px) { .atl-dock { left: 8px; right: 8px; transform: none; } .atl-dock .dock { overflow-x: auto; } .ahud { bottom: auto; top: 82px; } .a-head .label { display: none; } }
+  /* phones: the list becomes a slide-up sheet, the info card spans the screen */
+  @media (max-width: 860px) {
+    body .side { display: flex !important; top: auto; left: 10px; right: 10px; width: auto; bottom: 78px; height: auto; max-height: min(58vh, 480px); transform: translateY(calc(100% + 120px)); transition: transform .55s cubic-bezier(.22,.8,.24,1); }
+    body .side.open { transform: none; }
+    body .info { left: 10px; right: 10px; width: auto; bottom: 78px; padding: 16px 18px; }
+    body .info h3 { font-size: 22px; }
+    .a-head { top: 72px; left: 16px; }
+    .a-head h1 { font-size: 28px; }
+    .ahud { display: none; }
+  }
+  .info-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: rgba(255,255,255,.06); z-index: 3; }
+  .info-x:hover { color: var(--paper); background: rgba(255,255,255,.12); }
 </style>
 </head>
 <body data-page="atlas" data-nofooter="1" data-nobg="1">
@@ -64,6 +80,8 @@
 <div class="info" id="info"></div>
 
 <div class="atl-dock"><div class="dock">
+  <button id="t-list" class="m-only">List</button>
+  <span class="sep m-only"></span>
   <button data-s="auto" class="on" title="Natural colour: Mellinger panorama wide, DSS2 close up">Natural</button>
   <button data-s="gaia" title="Gaia DR3: 1.8 billion stars">Gaia</button>
   <button data-s="halpha" title="Hydrogen-alpha emission">Hα</button>

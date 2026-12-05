@@ -12,7 +12,7 @@ window.Stacker = function (root, p) {
   let F, R, W, H, img, out, N = 1, split = false, splitX = 0.5, ready = false;
   const listeners = [];
   (async () => {
-    const [fin, sub] = await Promise.all([Sky.loadImage(p.image.final), Sky.loadImage(p.image.sub)]);
+    const [fin, sub] = await Promise.all([Sky.loadImage(U.src(p, "sm")), Sky.loadImage(U.src(p, "sub"))]);
     W = Math.min(1400, fin.naturalWidth); H = Math.round((W * fin.naturalHeight) / fin.naturalWidth);
     cv.width = W; cv.height = H;
     ctx.drawImage(fin, 0, 0, W, H); const fd = ctx.getImageData(0, 0, W, H).data;

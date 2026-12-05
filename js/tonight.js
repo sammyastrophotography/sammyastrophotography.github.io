@@ -32,7 +32,7 @@
     $("vis").innerHTML = rows.map(({ p, alts, max, best, nowAlt }) => {
       const pts = alts.map((a, i) => `${(i / (alts.length - 1)) * 100},${36 - Math.max(0, a) / 2.5}`).join(" ");
       const status = max < 25 ? "Too low tonight" : `Best ${fmt(best)} · ${Math.round(max)}° high`;
-      return `<a class="vis" href="photo.html?id=${p.id}"><img src="${p.image.thumb}" alt="" loading="lazy">
+      return `<a class="vis" href="photo.html?id=${p.id}"><img src="${U.src(p, "thumb")}" alt="" loading="lazy" decoding="async">
         <div><div class="nm">${p.title}</div><div class="sm">${status}</div></div>
         <svg viewBox="0 0 100 40" preserveAspectRatio="none">
           <line x1="0" x2="100" y1="24" y2="24" stroke="rgba(236,233,226,.15)" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
