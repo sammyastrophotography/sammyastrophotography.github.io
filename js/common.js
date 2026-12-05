@@ -20,6 +20,9 @@
       <button class="nvbtn" id="nv-btn" title="Red light mode for use at the telescope (N)"><i></i><span>Night vision</span></button>
     </div>`;
   document.body.prepend(nav);
+  // liquid glass: the sky behind every page (not the atlas, which draws its own), then load the glass engine
+  if (!document.body.dataset.nobg) document.body.insertAdjacentHTML("afterbegin", `<div class="sky-bg" aria-hidden="true"></div><div class="sky-veil" aria-hidden="true"></div>`);
+  { const s = document.createElement("script"); s.src = "js/glass.js"; document.head.append(s); }
   nav.querySelector("#nv-btn").onclick = U.toggleNV;
 
   if (!document.body.dataset.nofooter) {

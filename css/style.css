@@ -351,3 +351,137 @@ footer nav a:hover { color: var(--paper); background: rgba(255,255,255,.09); }
 kbd { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,.08); }
 .kbd-help li { display: flex; justify-content: space-between; gap: 30px; padding: 10px 0; border-bottom: 1px solid var(--rule); list-style: none; font-size: 14px; }
 .kbd-help li:last-child { border-bottom: 0; }
+
+/* =================================================================
+   LIQUID GLASS LAYER
+   Glass needs something behind it: a dim Milky Way sits fixed behind
+   every page and drifts slowly, so each surface refracts real sky.
+   ================================================================= */
+:root {
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --spring-soft: cubic-bezier(.25, 1.25, .5, 1);
+  --glass-tint: linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.045) 42%, rgba(255,255,255,.02) 70%, rgba(255,255,255,.07));
+}
+html { background: var(--ink); }
+body { background: transparent; }
+
+/* the sky behind everything */
+.sky-bg { position: fixed; inset: -8% -4%; z-index: -2; pointer-events: none; background: url(../assets/milkyway.jpg) center 46% / cover no-repeat;
+  opacity: .9; filter: saturate(.8) brightness(.95); transform: translate3d(0, calc(var(--scroll, 0) * -0.04px), 0); }
+.sky-bg::before { content: ""; position: absolute; inset: 0; background: inherit; animation: skydrift 160s ease-in-out infinite alternate; }
+@keyframes skydrift { from { transform: scale(1.04) translateX(-1.5%); } to { transform: scale(1.12) translateX(1.5%); } }
+.sky-veil { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 80% at 50% 40%, rgba(8,9,11,0), rgba(8,9,11,.45) 60%, rgba(8,9,11,.8)),
+              linear-gradient(180deg, rgba(8,9,11,.15), rgba(8,9,11,.35) 60%, rgba(8,9,11,.6)); }
+
+/* ---------- the glass material ---------- */
+html body .glass.glass {
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(16px) saturate(180%) brightness(1.06);
+  backdrop-filter: blur(16px) saturate(180%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255,255,255,.5),      /* top specular edge */
+    inset 0 -1px 0.5px rgba(255,255,255,.12),    /* bottom bounce light */
+    inset 0 0 0 1px rgba(255,255,255,.06),
+    inset 0 0 24px rgba(255,255,255,.03),
+    0 18px 50px -14px rgba(0,0,0,.6);
+  border: 0;
+  isolation: isolate;
+  transition: transform .8s var(--spring-soft), box-shadow .5s var(--ease), background .5s var(--ease);
+}
+html body .glass.glass::before {   /* specular sheen that follows the pointer */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background: radial-gradient(520px circle at var(--mx, 22%) var(--my, -10%), rgba(255,255,255,.16), rgba(255,255,255,.04) 35%, transparent 60%);
+  mix-blend-mode: screen; transition: opacity .6s var(--ease);
+}
+html body .glass.glass::after {    /* rim light: brightest top-left, fading round the edge */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+  background: linear-gradient(150deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 28%, rgba(255,255,255,0) 55%, rgba(255,255,255,.18) 85%, rgba(255,255,255,.32));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+html body .glass.glass:hover { box-shadow: inset 0 1px 0.5px rgba(255,255,255,.6), inset 0 -1px 0.5px rgba(255,255,255,.16), inset 0 0 0 1px rgba(255,255,255,.08), inset 0 0 30px rgba(255,255,255,.05), 0 24px 60px -14px rgba(0,0,0,.65); }
+.lens { --lg-blur: 10px; }
+:where(.glass) { position: relative; }
+
+/* ---------- liquid selection pill ---------- */
+.has-glide { position: relative; }
+.glide { position: absolute; z-index: 0; border-radius: 999px; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, #fff, #e9e6df); box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgba(0,0,0,.35);
+  transition: left .55s var(--spring), top .55s var(--spring), width .55s var(--spring), height .55s var(--spring), opacity .3s; }
+.glide.stretch { animation: stretch .55s var(--ease); }
+@keyframes stretch { 35% { transform: scaleX(1.12) scaleY(.86); } 70% { transform: scaleX(.97) scaleY(1.04); } }
+.has-glide > :not(.glide) { position: relative; z-index: 1; }
+.has-glide > button.on, .has-glide button.on { background: transparent !important; color: var(--ink); }
+.seg.has-glide button { transition: color .4s var(--ease); }
+/* nav uses a clear glass droplet instead of a white pill */
+.nav ul.has-glide .glide { background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); box-shadow: inset 0 1px 0.5px rgba(255,255,255,.6), inset 0 -1px 0.5px rgba(255,255,255,.15), 0 6px 18px rgba(0,0,0,.3); }
+.nav ul.has-glide a.on, .nav ul.has-glide a:hover { background: transparent; color: var(--paper); }
+
+/* ---------- nav morphs when you scroll ---------- */
+.nav { transition: width .8s var(--spring-soft), height .6s var(--spring-soft), top .6s var(--spring-soft), box-shadow .5s; }
+html.scrolled .nav { width: min(980px, calc(100% - 28px)); height: 48px; top: 10px; }
+
+/* ---------- springy controls ---------- */
+.btn, .pill, .seg button, .dock button, .dock a, .nvbtn, .play, footer nav a, .nav ul a { transition: transform .5s var(--spring), background .4s var(--ease), color .4s var(--ease), box-shadow .5s var(--ease); }
+.btn:hover, .nvbtn:hover, .play:hover { transform: translateY(-1px) scale(1.035); }
+.btn:active, .pill:active, .seg button:active, .dock button:active, .dock a:active, .nvbtn:active, .play:active, footer nav a:active, .nav ul a:active { transform: scale(.94); transition-duration: .12s; }
+.btn:not(.line) { background: linear-gradient(180deg, #fff, #e8e5de); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.08), 0 8px 24px -6px rgba(255,255,255,.25); }
+.btn.line { color: var(--paper); }
+input[type=range]::-webkit-slider-thumb { background: linear-gradient(180deg, #fff, #e3e0d9); transition: transform .4s var(--spring), box-shadow .3s; }
+input[type=range]:active::-webkit-slider-thumb { transform: scale(1.25); }
+
+/* ---------- motion: reveal with a little spring ---------- */
+.reveal { opacity: 0; transform: translateY(26px) scale(.965); filter: blur(10px); transition: opacity 1.1s var(--ease), transform 1.3s var(--spring-soft), filter 1.1s var(--ease); }
+.reveal.in { opacity: 1; transform: none; filter: none; }
+
+/* ---------- page transitions ---------- */
+@keyframes page-in { from { opacity: 0; filter: blur(12px); transform: scale(1.012); } }
+body > *:not(.sky-bg):not(.sky-veil):not(.nav):not(svg) { animation: page-in .8s var(--ease) both; }
+html.leaving body > *:not(.sky-bg):not(.sky-veil):not(.nav):not(svg) { opacity: 0; filter: blur(10px); transform: scale(.99); transition: opacity .28s var(--ease), filter .28s var(--ease), transform .28s var(--ease); }
+
+/* ---------- hero: floating glass cards ---------- */
+.hero { background: none; }
+.hero::after { display: none; }
+.hero .mega { text-shadow: 0 2px 40px rgba(0,0,0,.35); }
+.hero-glass { display: grid; gap: 16px; width: min(460px, 100%); margin-left: auto; }
+.hcard { border-radius: 30px; padding: 22px 24px; display: block; animation: float 9s ease-in-out infinite; }
+.hcard:nth-child(2) { animation-delay: -3s; }
+.hcard:nth-child(3) { animation-delay: -6s; }
+@keyframes float { 50% { translate: 0 -8px; } }
+.hcard .label { margin-bottom: 10px; }
+.hc-sky .row { display: flex; align-items: center; gap: 16px; }
+.hc-sky svg { width: 54px; height: 54px; flex: 0 0 54px; filter: drop-shadow(0 0 14px rgba(255,255,255,.25)); }
+.hc-sky .big { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.hc-sky .small { font-size: 14px; color: var(--muted); }
+.hc-sky .line { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.08); font-size: 14px; }
+.hc-sky .line span:first-child { color: var(--muted); }
+.hc-latest { padding: 10px; }
+.hc-latest .ph { aspect-ratio: 2.2/1; border-radius: 22px; overflow: hidden; background: radial-gradient(ellipse at 30% 30%, rgba(255,255,255,.1), transparent 60%), rgba(0,0,0,.25); display: grid; place-items: center; }
+.hc-latest .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s var(--ease); }
+.hc-latest:hover .ph img { transform: scale(1.05); }
+.hc-latest .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 14px 12px 6px; }
+.hc-latest h3 { font-size: 20px; }
+.hc-latest .sm { font-size: 13px; color: var(--muted); }
+.hc-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.hc-row .hcard { padding: 16px 18px; border-radius: 24px; animation-duration: 11s; }
+.hc-row .n { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; }
+.hc-row .label { margin: 4px 0 0; font-size: 10px; }
+@media (max-width: 980px) { .hero-glass { margin: 40px 0 0; } }
+
+/* softer surfaces that now sit over the sky */
+.cap .im { box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+.stack-view { box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+.ticker { background: transparent; }
+.tonight > *, .charts > div, .stats > div, .facts > div { background: none; }
+.pn a:hover { background: none; transform: translateY(-2px); }
+.toolbar { top: 70px; }
+.tip { background: rgba(242,240,235,.92); backdrop-filter: blur(10px); }
+.kbd-help .panel { border-radius: 30px; transform: scale(.94); transition: transform .6s var(--spring); }
+.kbd-help.on .panel { transform: none; }
+.studio .step { background: none; }
+@media (prefers-reduced-motion: reduce) { .hcard, .sky-bg::before { animation: none; } }
+/* the nav carries text over moving content: a little more frost and tint */
+html body .nav.glass.glass { --lg-blur: 20px; background: linear-gradient(135deg, rgba(34,36,42,.55), rgba(18,20,24,.35)); }
+html body .dock.glass.glass, html body .toolbar.glass.glass, html body .atl-dock .dock.glass.glass { --lg-blur: 18px; background: linear-gradient(135deg, rgba(34,36,42,.5), rgba(18,20,24,.3)); }
+@media (max-width: 560px) { .studio .drops { grid-template-columns: 1fr; } }

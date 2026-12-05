@@ -1,4 +1,4 @@
-/* Home page: hero (starfield + eyepiece), ticker, strip, integration, lookback, sky map, logbook. */
+/* Home page: hero (starfield + glass cards), ticker, strip, integration, lookback, sky map, logbook. */
 (function () {
   const $ = (id) => document.getElementById(id);
   const P = U.sorted();
@@ -28,31 +28,8 @@
     requestAnimationFrame(tick);
   })();
 
-  /* ---------- eyepiece: slews between targets ---------- */
-  (() => {
-    if (!P.length) return;
-    const lens = document.querySelector(".lens"); let i = 0, cur = U.centre(P[0]);
-    const show = (p, instant) => {
-      const im = new Image(); im.src = p.image.thumb; im.className = "out"; lens.append(im);
-      const from = cur, to = U.centre(p), t0 = performance.now(), dur = instant ? 0 : 1400;
-      $("ep-dot").className = "status-dot slew"; $("ep-state").textContent = "SLEWING"; $("ep-name").textContent = p.title.toUpperCase();
-      $("eyepiece").href = `photo.html?id=${p.id}`;
-      const step = (t) => {
-        const k = Math.min(1, (t - t0) / (dur || 1)), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-        let dra = to[0] - from[0]; if (dra > 180) dra -= 360; if (dra < -180) dra += 360;
-        $("ep-ra").textContent = U.fmtRA((from[0] + dra * e + 360) % 360); $("ep-dec").textContent = U.fmtDec(from[1] + (to[1] - from[1]) * e);
-        if (k < 1) requestAnimationFrame(step);
-        else {
-          cur = to; $("ep-dot").className = "status-dot"; $("ep-state").textContent = "TRACKING";
-          $("ep-exp").textContent = U.fmtH(U.hours(p)).toUpperCase(); $("ep-f").textContent = Object.keys(U.filterHours(p)).map(U.filterLabel).join(" · ");
-          requestAnimationFrame(() => { im.className = "in"; [...lens.querySelectorAll("img")].slice(0, -1).forEach((o) => { o.className = "out"; setTimeout(() => o.remove(), 1500); }); });
-        }
-      };
-      requestAnimationFrame(step);
-    };
-    show(P[0], true);
-    setInterval(() => { if (document.visibilityState !== "visible") return; i = (i + 1) % P.length; show(P[i]); }, 6500);
-  })();
+  /* ---------- hero glass cards ---------- */
+  heroCards();
 
   /* ---------- ticker ---------- */
   const tot = P.reduce((a, p) => a + U.hours(p), 0), subs = P.reduce((a, p) => a + U.subs(p), 0);
@@ -64,7 +41,7 @@
     [U.fmtNum(stars), "catalog stars matched"], [P[0] ? P[0].title : "—", "latest capture"],
   ].map(([b, t]) => `<span><b>${b}</b> ${t}</span>`).join("");
   $("ticker").innerHTML = items + items;
-  if (!P.length) { document.querySelector(".ticker").style.display = "none"; $("ep-name").textContent = "AWAITING FIRST LIGHT"; $("ep-state").textContent = "STANDBY"; }
+  if (!P.length) document.querySelector(".ticker").style.display = "none";
 
   /* ---------- strip ---------- */
   $("strip").innerHTML = P.length ? P.slice(0, 10).map(U.card).join("") : `<div class="cap"><div class="im" style="display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at center, var(--ink-3), var(--ink-2))"><div><div class="label">Coming soon</div><h3 style="margin-top:12px">First light is on its way.</h3></div></div></div>`;
@@ -153,4 +130,37 @@
     $("gear").innerHTML = [["Telescope", count("scope")], ["Camera", count("camera")], ["Mount", count("mount")]].filter((x) => x[1])
       .map(([k, [n, h]]) => `<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule)"><span class="label" style="line-height:2.4">${k}</span><span>${n} <span style="color:var(--muted);font-family:var(--mono);font-size:12px">${U.fmtH(h)}</span></span></div>`).join("");
   })();
+
+  /* Hero: three floating glass cards (sky tonight · latest capture · quick numbers) */
+  function heroCards() {
+    const now = new Date(), m = Astro.moon(now), home = SITE.home;
+    const start = new Date(now); if (now.getHours() < 9) start.setDate(start.getDate() - 1); start.setHours(16, 0, 0, 0);
+    const times = Array.from({ length: 65 }, (_, i) => new Date(start.getTime() + i * 15 * 60000));
+    const dark = times.filter((t) => { const s = Astro.sun(t); return Astro.alt(s.ra, s.dec, home.lat, home.lon, t) < -18; });
+    const fmt = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    let best = null;
+    P.forEach((p) => { const [ra, dec] = U.centre(p); dark.forEach((t) => { const a = Astro.alt(ra, dec, home.lat, home.lon, t); if (!best || a > best.a) best = { p, a, t }; }); });
+    // moon as SVG: lit limb + terminator ellipse
+    const r = 24, waxing = m.age < 0.5, rx = Math.abs(Math.cos(2 * Math.PI * m.age)) * r, cres = m.illum < 0.5;
+    const limb = waxing ? 1 : 0, term = waxing ? (cres ? 0 : 1) : (cres ? 1 : 0);
+    const moon = `<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="${r}" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.18)"/>
+      <path d="M27 ${27 - r} A ${r} ${r} 0 0 ${limb} 27 ${27 + r} A ${rx} ${r} 0 0 ${term} 27 ${27 - r} Z" fill="#f2f0eb"/></svg>`;
+    const latest = P[0], tot = P.reduce((a, p) => a + U.hours(p), 0);
+    $("hero-glass").innerHTML = `
+      <div class="hcard hc-sky" data-tilt>
+        <div class="label">Sky tonight · ${home.name}</div>
+        <div class="row">${moon}<div><div class="big">${m.name}</div><div class="small">${Math.round(m.illum * 100)}% illuminated</div></div></div>
+        <div class="line"><span>Astronomical dark</span><span class="mono">${dark.length ? `${fmt(dark[0])} – ${fmt(dark.at(-1))}` : "none tonight"}</span></div>
+        <div class="line"><span>Best target</span><span>${best && best.a > 25 ? `${best.p.title} · ${Math.round(best.a)}°` : P.length ? "Nothing high tonight" : "—"}</span></div>
+      </div>
+      <a class="hcard hc-latest" data-tilt href="${latest ? `photo.html?id=${latest.id}` : "archive.html"}">
+        <div class="ph">${latest ? `<img src="${latest.image.thumb}" alt="${latest.title}">` : `<div style="text-align:center"><div class="label">Awaiting first light</div><div style="font-weight:700;margin-top:6px">The first photograph is on its way.</div></div>`}</div>
+        <div class="meta"><div><div class="label" style="margin:0 0 4px">Latest capture</div><h3>${latest ? latest.title : "Coming soon"}</h3></div><span class="sm">${latest ? U.fmtH(U.hours(latest)) : ""}</span></div>
+      </a>
+      <div class="hc-row">
+        <div class="hcard"><div class="n">${U.fmtNum(tot)}<span style="font-size:14px;color:var(--muted)"> h</span></div><div class="label">Integration</div></div>
+        <div class="hcard"><div class="n">${P.length}</div><div class="label">Captures</div></div>
+        <div class="hcard"><div class="n">${new Set(P.map((p) => p.constellation)).size}</div><div class="label">Constellations</div></div>
+      </div>`;
+  }
 })();

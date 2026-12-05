@@ -105,7 +105,7 @@
       showStatusBar: false, showContextMenu: false, showCooLocation: false, showFov: false,
     });
     base = "mellinger";
-    try { aladin.setBackgroundColor({ r: 7, g: 8, b: 11 }); } catch (e) {}
+    try { aladin.setBackgroundColor("rgb(8,9,11)"); } catch (e) {}
     document.querySelector(".loading").remove();
     fpOverlay = A.graphicOverlay({ lineWidth: 1 }); aladin.addOverlay(fpOverlay); drawFootprints();
     requestAnimationFrame(tick);
