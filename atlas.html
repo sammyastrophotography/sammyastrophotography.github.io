@@ -63,6 +63,15 @@
   }
   .info-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: rgba(255,255,255,.06); z-index: 3; }
   .info-x:hover { color: var(--paper); background: rgba(255,255,255,.12); }
+  /* touch: the map owns every gesture (no page zoom, no pull-to-refresh), and pins sit at 0,0 moved by transform */
+  html, body { overscroll-behavior: none; }
+  #sky, #sky canvas { touch-action: none; }
+  .apin { left: 0; top: 0; will-change: transform; }
+  /* phones: solid panels over the moving sky (live blur over a WebGL map is too heavy for mobile GPUs) */
+  @media (pointer: coarse), (max-width: 860px) {
+    html body .nav.glass.glass, html body .atl-dock .dock.glass.glass, html body .side .list.glass.glass, html body .info.glass.glass, html body .side .search.glass.glass, .side .search, .side .list, .info {
+      -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(17,18,22,.92) !important; }
+  }
 </style>
 </head>
 <body data-page="atlas" data-nofooter="1" data-nobg="1">

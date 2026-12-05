@@ -66,24 +66,56 @@
   }
 
   /* ---------- per-frame ---------- */
+  // Per-frame work is kept tiny: only touch the DOM / Aladin when something actually changed.
+  const touchUI = matchMedia("(pointer: coarse)").matches;
+  const last = {}; let hudText = "", survTimer = 0, gesture = false;
   function tick() {
     const fov = aladin.getFov()[0];
-    if (mode === "auto") { if (fov < 7 && base !== "dss") setSurvey("dss"); else if (fov > 11 && base !== "mellinger") setSurvey("mellinger"); }
+    // auto survey: wait until the zoom has settled (never swap imagery mid-pinch)
+    if (mode === "auto") {
+      const want = fov < 7 ? "dss" : fov > 11 ? "mellinger" : base;
+      if (want !== base) { if (!survTimer) survTimer = setTimeout(() => { survTimer = 0; if (!gesture) { const f = aladin.getFov()[0]; setSurvey(f < 7 ? "dss" : f > 11 ? "mellinger" : base); } }, 450); }
+      else if (survTimer) { clearTimeout(survTimer); survTimer = 0; }
+    }
     for (const p of P) {
-      const el = pins[p.id], [ra, dec] = U.centre(p), pf = U.fov(p)[0];
+      const el = pins[p.id], [ra, dec] = U.centre(p), pf = U.fov(p)[0], c = last[p.id] || (last[p.id] = {});
       const near = Math.min(1, Math.max(0, (pf * 6 - fov) / (pf * 4)));
       if (near > 0) addLayer(p);
-      const L = layers[p.id]; if (L && L !== "loading") L.setOpacity(showPhotos ? near * (userOp[p.id] ?? 1) : 0);
-      const xy = aladin.world2pix(ra, dec);
-      if (!xy || !showPhotos) { el.style.display = "none"; continue; }
-      el.style.display = ""; el.style.left = xy[0] + "px"; el.style.top = xy[1] + "px";
-      el.style.opacity = near > 0.6 ? 0 : 1; el.style.pointerEvents = near > 0.6 ? "none" : "auto";
-      el.classList.toggle("lbl-on", fov < 70);
+      const L = layers[p.id], op = showPhotos ? Math.round(near * (userOp[p.id] ?? 1) * 50) / 50 : 0;
+      if (L && L !== "loading" && op !== c.op) { L.setOpacity(op); c.op = op; }
+      const xy = aladin.world2pix(ra, dec), vis = !!xy && showPhotos;
+      if (vis !== c.vis) { el.style.display = vis ? "" : "none"; c.vis = vis; }
+      if (!vis) continue;
+      const x = Math.round(xy[0] * 2) / 2, y = Math.round(xy[1] * 2) / 2;
+      if (x !== c.x || y !== c.y) { el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`; c.x = x; c.y = y; }
+      const hidden = near > 0.6, lbl = fov < 70;
+      if (hidden !== c.hidden) { el.style.opacity = hidden ? 0 : 1; el.style.pointerEvents = hidden || touchUI ? "none" : "auto"; c.hidden = hidden; }
+      if (lbl !== c.lbl) { el.classList.toggle("lbl-on", lbl); c.lbl = lbl; }
     }
-    const [ra, dec] = aladin.getRaDec();
-    $("hud").innerHTML = `RA <b>${U.fmtRA(ra)}</b> · DEC <b>${U.fmtDec(dec)}</b><br>FIELD <b>${U.fmtAngle(fov)}</b> · ${({ auto: base === "dss" ? "DSS2 COLOUR" : "MELLINGER", gaia: "GAIA DR3", halpha: "Hα (FINKBEINER)", ir: "2MASS INFRARED" })[mode]}`;
+    if ($("hud").offsetParent) { // the readout is hidden on phones: don't rebuild it there
+      const [ra, dec] = aladin.getRaDec();
+      const t = `RA <b>${U.fmtRA(ra)}</b> · DEC <b>${U.fmtDec(dec)}</b><br>FIELD <b>${U.fmtAngle(fov)}</b> · ${({ auto: base === "dss" ? "DSS2 COLOUR" : "MELLINGER", gaia: "GAIA DR3", halpha: "Hα (FINKBEINER)", ir: "2MASS INFRARED" })[mode]}`;
+      if (t !== hudText) { $("hud").innerHTML = t; hudText = t; }
+    }
     requestAnimationFrame(tick);
   }
+  // Touch: pins never block a pan/pinch; a quick tap near a dot flies to it instead.
+  (() => {
+    const sky = document.getElementById("sky"), downs = new Map(); let t0 = 0, start = null;
+    sky.addEventListener("pointerdown", (e) => { downs.set(e.pointerId, e); gesture = true; if (downs.size === 1) { t0 = performance.now(); start = [e.clientX, e.clientY]; } else start = null; }, true);
+    const end = (e) => {
+      downs.delete(e.pointerId);
+      if (!downs.size) {
+        gesture = false;
+        if (start && e.type === "pointerup" && performance.now() - t0 < 450 && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 10) {
+          let best = null, bd = touchUI ? 30 : 16;
+          for (const p of P) { const c = last[p.id]; if (!c || !c.vis || c.hidden) continue; const d = Math.hypot(c.x - e.clientX, c.y - e.clientY); if (d < bd) { bd = d; best = p; } }
+          if (best) fly(best);
+        }
+      }
+    };
+    sky.addEventListener("pointerup", end, true); sky.addEventListener("pointercancel", end, true);
+  })();
 
   /* ---------- constellations (d3-celestial lines) ---------- */
   async function constellations(on) {
