@@ -33,7 +33,7 @@
       <div class="cols">
         <div><div class="label">© ${new Date().getFullYear()} <b>${S.owner}</b> · ${S.name}</div>
         <p class="credits">Sky data: ESA Gaia DR3, Tycho-2, UCAC4, NGC 2000, Sharpless (CDS VizieR) · Mellinger Milky Way panorama · DSS2 (STScI) · Aladin Lite &amp; hips2fits (CDS, Strasbourg). Constellation boundaries: d3-celestial.</p></div>
-        <nav><a href="${S.links.instagram}">Instagram</a><a href="${S.links.youtube}">YouTube</a><a href="${S.links.astrobin}">AstroBin</a><a href="${S.links.email}">Contact</a><a href="studio.html">Studio</a><a href="#" id="kbd-open">Shortcuts ?</a></nav>
+        <nav><a href="${S.links.instagram}">Instagram</a><a href="${S.links.youtube}">YouTube</a><a href="${S.links.astrobin}">AstroBin</a><a href="${S.links.email}">Contact</a><a href="#" id="kbd-open">Shortcuts ?</a></nav>
       </div></div>`;
     document.body.append(f);
   }

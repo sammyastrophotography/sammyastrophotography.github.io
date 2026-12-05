@@ -1,3 +1,10 @@
 .claude/
 Thumbs.db
 desktop.ini
+# Owner-only tools: they live on this computer and are never uploaded to the public site
+studio.html
+js/studio.js
+js/pipeline.js
+js/placer.js
+serve.ps1
+Studio.cmd
