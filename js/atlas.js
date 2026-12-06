@@ -18,7 +18,7 @@
   function list(q = "") {
     q = q.toLowerCase();
     $("list").innerHTML = P.filter((p) => (p.title + p.catalog + p.constellation + p.type).toLowerCase().includes(q)).map((p) =>
-      `<div class="it ${selected === p ? "on" : ""}" data-id="${p.id}"><img src="${U.src(p, "thumb")}" alt="" loading="lazy"><div><b>${p.title}</b><span>${(p.catalog || p.type).toUpperCase()}</span></div><span>${U.fmtAngle(U.fov(p)[0])}</span></div>`).join("");
+      `<div class="it ${selected === p ? "on" : ""}" data-id="${p.id}"><img src="${U.src(p, "thumb")}" alt="" loading="lazy"><div><b>${p.title}</b><span>${p.catalog || p.type}</span></div><span>${U.fmtAngle(U.fov(p)[0])}</span></div>`).join("");
     $("list").querySelectorAll(".it").forEach((el) => (el.onclick = () => fly(U.byId(el.dataset.id))));
   }
   $("q").oninput = (e) => list(e.target.value); list();
@@ -94,7 +94,7 @@
     }
     if ($("hud").offsetParent) { // the readout is hidden on phones: don't rebuild it there
       const [ra, dec] = aladin.getRaDec();
-      const t = `RA <b>${U.fmtRA(ra)}</b> · DEC <b>${U.fmtDec(dec)}</b><br>FIELD <b>${U.fmtAngle(fov)}</b> · ${({ auto: base === "dss" ? "DSS2 COLOUR" : "MELLINGER", gaia: "GAIA DR3", halpha: "Hα (FINKBEINER)", ir: "2MASS INFRARED" })[mode]}`;
+      const t = `RA <b>${U.fmtRA(ra)}</b> · Dec <b>${U.fmtDec(dec)}</b><br>Field <b>${U.fmtAngle(fov)}</b> · ${({ auto: base === "dss" ? "DSS2 colour" : "Mellinger", gaia: "Gaia DR3", halpha: "Hα (Finkbeiner)", ir: "2MASS infrared" })[mode]}`;
       if (t !== hudText) { $("hud").innerHTML = t; hudText = t; }
     }
     requestAnimationFrame(tick);
@@ -163,9 +163,9 @@
     let vOn = false, vKey = "", vTimer;
     const verifyNow = async () => {
       const fov = aladin.getFov()[0], [ra, dec] = aladin.getRaDec();
-      if (fov > 4) { $("vnote").textContent = "VERIFY: ZOOM IN BELOW 4° TO LOAD CATALOG STARS"; return; }
+      if (fov > 4) { $("vnote").textContent = "Zoom in below 4° to load catalog stars"; return; }
       const key = `${ra.toFixed(2)},${dec.toFixed(2)},${fov.toFixed(2)}`; if (key === vKey) return; vKey = key;
-      $("vnote").textContent = "VERIFY: LOADING CATALOG STARS…";
+      $("vnote").textContent = "Loading catalog stars…";
       try {
         const cat = await Sky.catalogStars(ra, dec, fov * 0.75, fov);
         if (!vOn) return;
@@ -173,8 +173,8 @@
         if (!verifyCat.view) aladin.addCatalog(verifyCat);
         verifyCat.removeAll(); verifyCat.addSources(cat.stars.map((s) => A.source(s.ra, s.dec)));
         verifyCat.show();
-        $("vnote").textContent = `VERIFY: ${cat.stars.length} ${cat.source.toUpperCase()} STARS CIRCLED. ON A CORRECTLY PLACED PHOTO, ITS STARS SIT INSIDE THE CIRCLES.`;
-      } catch (e) { $("vnote").textContent = "VERIFY: CATALOG SERVICE UNAVAILABLE, TRY AGAIN SHORTLY"; vKey = ""; }
+        $("vnote").textContent = `${cat.stars.length} ${cat.source} stars circled. On a correctly placed photo, its stars sit inside the circles.`;
+      } catch (e) { $("vnote").textContent = "Catalog service unavailable, try again shortly"; vKey = ""; }
     };
     tog("t-verify", (on) => {
       vOn = on; $("vnote").style.display = on ? "block" : "none"; clearInterval(vTimer);

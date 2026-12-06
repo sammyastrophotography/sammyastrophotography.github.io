@@ -11,11 +11,11 @@
   const img = $("main"), ov = $("ov");
   img.src = U.src(p, "lg"); img.alt = p.title; img.decoding = "async";
   ov.setAttribute("viewBox", `0 0 ${w.w} ${w.h}`);
-  $("hud-no").textContent = `${U.no(p)} · ${p.constellation.toUpperCase()}`;
-  $("hud-title").textContent = p.title.toUpperCase();
+  $("hud-no").textContent = p.constellation;
+  $("hud-title").textContent = p.title;
   $("hud-solve").innerHTML = p.solve?.solved
-    ? `PLATE SOLVED<br><b>${p.solve.matched}</b> ${p.solve.catalog.toUpperCase()} STARS · <b>${p.solve.rmsArcsec}″</b> RMS<br>${sc * 3600 > 0 ? (sc * 3600).toFixed(2) : "—"}″/PX · ROT <b>${p.solve.rotation}°</b>`
-    : p.solve?.manual ? `PLACED BY HAND<br>ROT <b>${p.solve.rotation}°</b> · ${(sc * 3600).toFixed(2)}″/PX` : `APPROXIMATE PLACEMENT<br>(not plate solved)`;
+    ? `Plate solved · <b>${p.solve.matched}</b> ${p.solve.catalog} stars · <b>${p.solve.rmsArcsec}″</b> RMS<br>${(sc * 3600).toFixed(2)}″/px · rotation <b>${p.solve.rotation}°</b>`
+    : p.solve?.manual ? `Placed by hand · rotation <b>${p.solve.rotation}°</b><br>${(sc * 3600).toFixed(2)}″/px` : `Approximate placement`;
   $("b-atlas").href = `atlas.html#${p.id}`;
 
   const fitFrame = () => { // size the frame to the displayed image so overlays line up
@@ -32,7 +32,7 @@
   const loupe = $("loupe");
   $("viewer").addEventListener("pointermove", (e) => {
     const [x, y, r] = pix(e), inside = x >= 0 && y >= 0 && x <= w.w && y <= w.h;
-    if (inside) { const [ra, dec] = Sky.pix2world(w, x, y); $("hud-cursor").innerHTML = `RA <b>${U.fmtRA(ra)}</b><br>DEC <b>${U.fmtDec(dec)}</b>`; }
+    if (inside) { const [ra, dec] = Sky.pix2world(w, x, y); $("hud-cursor").innerHTML = `RA <b>${U.fmtRA(ra)}</b><br>Dec <b>${U.fmtDec(dec)}</b>`; }
     if (tools.loupe && !tools.compare && inside && !document.documentElement.classList.contains("zoomed")) {
       const Z = 3, v = $("viewer").getBoundingClientRect();
       loupe.style.display = "block"; loupe.style.left = e.clientX - v.left - 120 + "px"; loupe.style.top = e.clientY - v.top - 120 + "px";
@@ -54,12 +54,12 @@
       const col = main ? "#ffffff" : o.named ? "rgba(242,240,235,.9)" : "rgba(242,240,235,.55)";
       return `<g><circle cx="${q[0]}" cy="${q[1]}" r="${rad}" fill="none" stroke="${col}" stroke-width="${1.3 * lw}" stroke-dasharray="${main ? "none" : `${6 * lw} ${4 * lw}`}"/>
         <line x1="${q[0] + rad * 0.71}" y1="${q[1] - rad * 0.71}" x2="${q[0] + rad * 0.71 + 14 * lw}" y2="${q[1] - rad * 0.71 - 14 * lw}" stroke="${col}" stroke-width="${lw}"/>
-        <text x="${q[0] + rad * 0.71 + 17 * lw}" y="${q[1] - rad * 0.71 - 16 * lw}" fill="${col}" font-family="JetBrains Mono, monospace" font-size="${12 * lw}" letter-spacing="${0.5 * lw}">${o.id.toUpperCase()}</text></g>`;
+        <text x="${q[0] + rad * 0.71 + 17 * lw}" y="${q[1] - rad * 0.71 - 16 * lw}" fill="${col}" font-family="Inter, sans-serif" font-size="${12 * lw}" letter-spacing="${0.5 * lw}">${o.id}</text></g>`;
     }).join("");
     if (tools.moon) {
       const r = 0.2589 / sc, cx = w.w - r - 30 * lw, cy = w.h - r - 30 * lw; // Moon is 0.518° across
       s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(233,230,220,.12)" stroke="#e9e6dc" stroke-width="${1.4 * lw}"/>
-        <text x="${cx}" y="${cy - r - 10 * lw}" text-anchor="middle" fill="#e9e6dc" font-family="JetBrains Mono, monospace" font-size="${11 * lw}">FULL MOON · TO SCALE</text>`;
+        <text x="${cx}" y="${cy - r - 10 * lw}" text-anchor="middle" fill="#e9e6dc" font-family="Inter, sans-serif" font-size="${11 * lw}">Full Moon, to scale</text>`;
     }
     ov.innerHTML = s;
   }
@@ -84,7 +84,7 @@
       const pts = []; for (let k = 0; k <= 40; k++) pts.push([a, dmin + (k / 40) * (dmax - dmin)]); s += line(pts);
       const q = Sky.world2pix(w, a, cdec); if (q && q[0] > 30 * lw && q[0] < w.w - 30 * lw) labels += `<text x="${q[0] + 4 * lw}" y="${w.h - 8 * lw}" font-size="${10 * lw}">${U.fmtRA((a + 360) % 360).slice(0, 7)}</text>`;
     }
-    return s + `</g><g fill="rgba(242,240,235,.7)" font-family="JetBrains Mono, monospace">${labels}</g>`;
+    return s + `</g><g fill="rgba(242,240,235,.7)" font-family="Inter, sans-serif">${labels}</g>`;
   }
 
   /* survey comparison: DSS2 rendered by hips2fits with OUR WCS, so it is pixel-aligned */
@@ -121,7 +121,7 @@
   });
 
   /* ---------- text ---------- */
-  $("kind").textContent = `${U.no(p)} // ${p.type.toUpperCase()}`;
+  $("kind").textContent = p.type;
   $("title").textContent = p.title;
   $("cat").innerHTML = [p.catalog, p.constellation, U.fmtDate(p.date)].filter(Boolean).join(" · ");
   $("story").innerHTML = (p.story ? `<p><i>“${p.story}”</i></p>` : "") + (p.auto?.paragraphs || []).map((t) => `<p>${t}</p>`).join("");

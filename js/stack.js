@@ -6,8 +6,8 @@
 window.Stacker = function (root, p) {
   const Nmax = Math.max(2, U.subs(p)), subLen = Math.round((U.hours(p) * 3600) / Nmax);
   root.innerHTML = `<div class="stack-view"><canvas></canvas><div class="hud">
-    <span style="top:14px;left:14px" class="h-n">SIMULATION</span><span style="top:14px;right:14px" class="h-t"></span>
-    <span style="bottom:14px;left:14px;display:none" class="h-l">1 SUB</span><span style="bottom:14px;right:14px;display:none" class="h-r"></span></div></div>`;
+    <span style="top:14px;left:14px" class="h-n">Simulation</span><span style="top:14px;right:14px" class="h-t"></span>
+    <span style="bottom:14px;left:14px;display:none" class="h-l">1 sub</span><span style="bottom:14px;right:14px;display:none" class="h-r"></span></div></div>`;
   const cv = root.querySelector("canvas"), ctx = cv.getContext("2d"), $ = (s) => root.querySelector(s);
   let F, R, W, H, img, out, N = 1, split = false, splitX = 0.5, ready = false;
   const listeners = [];
@@ -32,8 +32,8 @@ window.Stacker = function (root, p) {
     ctx.putImageData(img, 0, 0);
     if (split) { ctx.fillStyle = "#ece9e2"; ctx.fillRect(sx - 1, 0, 2, H); }
     $(".h-l").style.display = $(".h-r").style.display = split ? "" : "none";
-    $(".h-r").textContent = `${U.fmtNum(N)} SUBS`;
-    $(".h-t").textContent = `Σ ${U.fmtH((N * subLen) / 3600).toUpperCase()}`;
+    $(".h-r").textContent = `${U.fmtNum(N)} subs`;
+    $(".h-t").textContent = `${U.fmtH((N * subLen) / 3600)} total`;
     listeners.forEach((f) => f({ N, Nmax, time: N * subLen, snr: Math.sqrt(N) }));
   }
   let drag = false;

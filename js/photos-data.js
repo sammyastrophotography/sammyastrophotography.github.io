@@ -400,7 +400,7 @@ window.PHOTOS = [
   "auto": {
    "paragraphs": [
     "California Nebula is an emission nebula in Perseus, about 1,000 light-years away. Energised by one star, Xi Persei, a hot blue giant just below it.",
-    "This photograph stacks 100 exposures, 1 hours 40 minutes of light under Bortle 7 skies, through Samyang / Rokinon 135mm f/2 and ZWO ASI071MC Pro. Much of it was shot under a 88% Moon.",
+    "This photograph stacks 100 exposures, 1 hour 40 minutes of light under Bortle 7 skies, through Samyang / Rokinon 135mm f/2 and ZWO ASI071MC Pro. Much of it was shot under a 88% Moon.",
     "The frame spans 4.85° × 4.85° of sky, about 85 light-years across at the distance of California Nebula. Also in the field: Sh2-220, IC 2027, IC 2003, IC 2005."
    ]
   }

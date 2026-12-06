@@ -20,9 +20,6 @@
       <button class="nvbtn" id="nv-btn" title="Red light mode for use at the telescope (N)"><i></i><span>Night vision</span></button>
     </div>`;
   document.body.prepend(nav);
-  // liquid glass: the sky behind every page (not the atlas, which draws its own), then load the glass engine
-  if (!document.body.dataset.nobg) document.body.insertAdjacentHTML("afterbegin", `<div class="sky-bg" aria-hidden="true"></div><div class="sky-veil" aria-hidden="true"></div>`);
-  ["js/glass.js"].forEach((src) => { const s = document.createElement("script"); s.src = src; s.async = false; document.head.append(s); });
   nav.querySelector("#nv-btn").onclick = U.toggleNV;
 
   if (!document.body.dataset.nofooter) {
@@ -69,7 +66,7 @@
   U.src = (p, k = "lg") => (p.image.webp && p.image.webp[k]) || { lg: p.image.final, sm: p.image.final, thumb: p.image.thumb, sub: p.image.sub }[k];
   U.srcset = (p) => (p.image.webp ? `srcset="${p.image.webp.thumb} 760w, ${p.image.webp.sm} 1200w, ${p.image.webp.lg} 2400w"` : "");
   U.sorted = () => [...P].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  U.no = (p) => "LOG-" + String(U.sorted().reverse().indexOf(p) + 1).padStart(3, "0");
+  U.no = (p) => "No. " + (U.sorted().reverse().indexOf(p) + 1);
   U.filterColor = (f) => ({ L: "var(--f-l)", R: "var(--f-r)", G: "var(--f-g)", B: "var(--f-b)", Ha: "var(--ha)", OIII: "var(--oiii)", SII: "var(--sii)", OSC: "#c9a8ff", "L-eXtreme": "#ff8a7a", "L-eNhance": "#ff9e8a", "Dual-band": "#ff8a7a", UVIR: "#c9a8ff" }[f] || "#999");
   U.filterLabel = (f) => (f === "Ha" ? "Hα" : f === "OSC" ? "OSC (colour)" : f);
 

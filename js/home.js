@@ -101,6 +101,8 @@
     if (keys.length) {
       const months = []; let [y, mo] = keys[0].split("-").map(Number); const [ye, me] = keys.at(-1).split("-").map(Number);
       while (y < ye || (y === ye && mo <= me)) { months.push(`${y}-${String(mo).padStart(2, "0")}`); if (++mo > 12) { mo = 1; y++; } }
+      // always show at least a year, so a single busy month reads as one bar, not a wall
+      while (months.length < 12) { let [yy, mm] = months[0].split("-").map(Number); if (--mm < 1) { mm = 12; yy--; } months.unshift(`${yy}-${String(mm).padStart(2, "0")}`); }
       const max = Math.max(...months.map((k) => byM[k] || 0)), Hh = 180, bw = 100 / months.length;
       const nice = Math.ceil(max / 5) * 5;
       let svg = `<svg viewBox="0 0 100 ${Hh}" preserveAspectRatio="none" style="width:100%;height:${Hh}px;display:block;overflow:visible">`;
